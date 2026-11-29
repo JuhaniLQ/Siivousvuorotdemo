@@ -37,10 +37,20 @@ public class EmployeeEntity {
     @Enumerated(EnumType.STRING)
     private TransportMode transportMode;
 
+    private String streetAddress;
+    private String postalCode;
+    private String city;
+
     public EmployeeEntity(String firstName, String lastName, String phone, TransportMode transportMode) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.phone = phone;
         this.transportMode = transportMode;
+    }
+
+    public void updateAddress(String streetAddress, String postalCode, String city) {
+        this.streetAddress = streetAddress;
+        this.postalCode = postalCode;
+        this.city = city;
     }
 }
