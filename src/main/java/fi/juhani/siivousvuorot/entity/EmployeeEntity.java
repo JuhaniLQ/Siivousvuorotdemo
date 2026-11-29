@@ -13,7 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "employees")
+@Table(name = "employees", options = "AUTO_INCREMENT=101")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class EmployeeEntity {
@@ -25,11 +25,8 @@ public class EmployeeEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer employeeId;
 
-    @Column(nullable = false)
-    private String firstName;
-
-    @Column(nullable = false)
-    private String lastName;
+    @Column(nullable = false, length = 511)
+    private String name;
 
     @Column(nullable = false)
     private String phone;
@@ -41,9 +38,8 @@ public class EmployeeEntity {
     private String postalCode;
     private String city;
 
-    public EmployeeEntity(String firstName, String lastName, String phone, TransportMode transportMode) {
-        this.firstName = firstName;
-        this.lastName = lastName;
+    public EmployeeEntity(String name, String phone, TransportMode transportMode) {
+        this.name = name;
         this.phone = phone;
         this.transportMode = transportMode;
     }

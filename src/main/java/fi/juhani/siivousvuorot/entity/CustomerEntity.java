@@ -14,7 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "customers")
+@Table(name = "customers", options = "AUTO_INCREMENT=101")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class CustomerEntity {

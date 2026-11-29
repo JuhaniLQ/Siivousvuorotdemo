@@ -13,11 +13,13 @@ export const schedulerTabs = [
         path: "/employees",
         title: "Employees",
         description: "Employee details, working hours, availability and absences.",
+        directory: "employees",
     },
     {
         path: "/customers",
         title: "Customers",
         description: "Customer details, cleaning locations, preferences and designated cleaners.",
+        directory: "customers",
     },
     {
         path: "/appointments",

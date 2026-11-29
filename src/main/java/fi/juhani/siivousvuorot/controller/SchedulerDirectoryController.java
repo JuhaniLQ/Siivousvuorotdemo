@@ -40,8 +40,7 @@ public class SchedulerDirectoryController {
     @ResponseStatus(HttpStatus.CREATED)
     public EmployeeResponse createEmployee(@RequestBody EmployeeRequest request) {
         EmployeeEntity employee = new EmployeeEntity(
-                required("firstName", request.firstName()),
-                required("lastName", request.lastName()),
+                required("name", request.name()),
                 required("phone", request.phone()),
                 request.transportMode());
         setEmployeeAddress(employee, request.streetAddress(), request.postalCode(), request.city());
@@ -134,7 +133,7 @@ public class SchedulerDirectoryController {
     }
 
     private static EmployeeResponse toEmployeeResponse(EmployeeEntity employee) {
-        return new EmployeeResponse(employee.getEmployeeId(), employee.getFirstName(), employee.getLastName(),
+        return new EmployeeResponse(employee.getEmployeeId(), employee.getName(),
                 employee.getPhone(), employee.getTransportMode(),
                 employee.getStreetAddress(), employee.getPostalCode(), employee.getCity());
     }
@@ -175,10 +174,10 @@ public class SchedulerDirectoryController {
         return trimmed;
     }
 
-    public record EmployeeRequest(String firstName, String lastName, String phone, TransportMode transportMode,
+    public record EmployeeRequest(String name, String phone, TransportMode transportMode,
                                   String streetAddress, String postalCode, String city) {}
 
-    public record EmployeeResponse(Integer employeeId, String firstName, String lastName, String phone,
+    public record EmployeeResponse(Integer employeeId, String name, String phone,
                                    TransportMode transportMode, String streetAddress, String postalCode, String city) {}
 
     public record EmployeeAddressRequest(String streetAddress, String postalCode, String city) {}
