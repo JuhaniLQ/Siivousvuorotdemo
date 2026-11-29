@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Aino Mallinen",
+    "phone": "+358 00 000 0025",
+    "transportMode": "CAR",
+    "streetAddress": "Mallikuja 8",
+    "postalCode": "01300",
+    "city": "Vantaa"
+  },
+  {
+    "name": "Laura Virtanen",
+    "phone": "+358 00 000 0026",
+    "transportMode": "CAR",
+    "streetAddress": "Esimerkkitie 12 A 4",
+    "postalCode": "01600",
+    "city": "Vantaa"
+  },
+  {
+    "name": "Mikko Lehtinen",
+    "phone": "+358 00 000 0027",
+    "transportMode": "CAR",
+    "streetAddress": "Testikuja 5 B 8",
+    "postalCode": "01400",
+    "city": "Vantaa"
+  },
+  {
+    "name": "Emma Koskela",
+    "phone": "+358 00 000 0028",
+    "transportMode": "CAR",
+    "streetAddress": "Mallipolku 16",
+    "postalCode": "01510",
+    "city": "Vantaa"
+  },
+  {
+    "name": "Sofia Niemelä",
+    "phone": "+358 00 000 0029",
+    "transportMode": "CAR",
+    "streetAddress": "Esimerkkikuja 3 C 12",
+    "postalCode": "01700",
+    "city": "Vantaa"
+  },
+  {
+    "name": "Anna Salonen",
+    "phone": "+358 00 000 0030",
+    "transportMode": "CAR",
+    "streetAddress": "Mallikuja 14 A 6",
+    "postalCode": "02100",
+    "city": "Espoo"
+  },
+  {
+    "name": "Maria Korpela",
+    "phone": "+358 00 000 0031",
+    "transportMode": "CAR",
+    "streetAddress": "Esimerkkitie 22",
+    "postalCode": "02230",
+    "city": "Espoo"
+  },
+  {
+    "name": "Elias Lahtinen",
+    "phone": "+358 00 000 0032",
+    "transportMode": "CAR",
+    "streetAddress": "Testikuja 9 B 15",
+    "postalCode": "02600",
+    "city": "Espoo"
+  },
+  {
+    "name": "Julia Rautio",
+    "phone": "+358 00 000 0033",
+    "transportMode": "CAR",
+    "streetAddress": "Mallipolku 7",
+    "postalCode": "02700",
+    "city": "Espoo"
+  },
+  {
+    "name": "Sara Heikkilä",
+    "phone": "+358 00 000 0034",
+    "transportMode": "CAR",
+    "streetAddress": "Esimerkkikuja 18 D 21",
+    "postalCode": "02320",
+    "city": "Espoo"
+  },
+  {
+    "name": "Ella Miettinen",
+    "phone": "+358 00 000 0035",
+    "transportMode": "CAR",
+    "streetAddress": "Mallikuja 6 A 11",
+    "postalCode": "00100",
+    "city": "Helsinki"
+  },
+  {
+    "name": "Noora Karjalainen",
+    "phone": "+358 00 000 0036",
+    "transportMode": "CAR",
+    "streetAddress": "Esimerkkitie 19 B 7",
+    "postalCode": "00200",
+    "city": "Helsinki"
+  },
+  {
+    "name": "Antti Jokinen",
+    "phone": "+358 00 000 0037",
+    "transportMode": "CAR",
+    "streetAddress": "Testikuja 13 C 24",
+    "postalCode": "00500",
+    "city": "Helsinki"
+  },
+  {
+    "name": "Emilia Peltonen",
+    "phone": "+358 00 000 0038",
+    "transportMode": "CAR",
+    "streetAddress": "Mallipolku 4 A 2",
+    "postalCode": "00700",
+    "city": "Helsinki"
+  },
+  {
+    "name": "Veera Mattila",
+    "phone": "+358 00 000 0039",
+    "transportMode": "CAR",
+    "streetAddress": "Esimerkkikuja 25 B 16",
+    "postalCode": "00900",
+    "city": "Helsinki"
+  }
+]

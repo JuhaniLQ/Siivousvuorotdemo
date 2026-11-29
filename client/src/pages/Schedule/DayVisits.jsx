@@ -1,0 +1,112 @@
+import { Fragment, useEffect, useState } from "react";
+import CleanerSelectionForm from "../../components/CleanerSelectionForm.jsx";
+import { assignmentKey, loadDirectory } from "./scheduleData.js";
+
+function DayVisits({ date, visits, assignments, onSaveAssignment, loading, loadFailed, label }) {
+    const [employees, setEmployees] = useState(null);
+    const [employeeLoadFailed, setEmployeeLoadFailed] = useState(false);
+    const [expandedKey, setExpandedKey] = useState(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+
+        loadDirectory("employees", signal).then((records) => {
+            if (!signal.aborted) setEmployees(records);
+        }).catch(() => {
+            if (!signal.aborted) setEmployeeLoadFailed(true);
+        });
+
+        return () => controller.abort();
+    }, []);
+
+    const cleanerNames = new Map((employees ?? []).map(({ employeeId, name }) => [employeeId, name]));
+    return (
+        <section className="mt-4" aria-labelledby="day-visits-heading">
+            <h2 id="day-visits-heading" className="h4">Visits on {label}</h2>
+            {loadFailed && <p className="text-danger" role="alert">Couldn’t load visits. Check that the backend is running.</p>}
+            {!loadFailed && loading && <p role="status">Loading visits…</p>}
+            {!loading && !loadFailed && visits.length === 0 && <p>No visits scheduled.</p>}
+            {visits.length > 0 && (
+                <div className="table-responsive">
+                    <table className="table align-middle" aria-labelledby="day-visits-heading">
+                        <thead>
+                            <tr>
+                                <th scope="col">Customer</th>
+                                <th scope="col">Address</th>
+                                <th scope="col">Regular cleaner</th>
+                                <th scope="col">Visits</th>
+                                <th scope="col">Assigned cleaner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {visits.map(({ customer, regular, extras }) => {
+                                const { customerId, name, streetAddress, postalCode, city, regularEmployeeId } = customer;
+                                const cleaner = regularEmployeeId == null ? "—"
+                                    : cleanerNames.get(regularEmployeeId) ?? `#${regularEmployeeId}`;
+                                const interval = customer.regularCleaning?.repeatEveryWeeks;
+                                const key = assignmentKey(date, customerId);
+                                const assignedId = assignments.get(key) ?? null;
+                                const expanded = expandedKey === key;
+                                const editorId = `visit-cleaner-${customerId}`;
+
+                                return (
+                                    <Fragment key={key}>
+                                        <tr className={assignedId === null ? "table-danger" : undefined}>
+                                            <th scope="row">
+                                                <button type="button"
+                                                    className="btn btn-link text-body p-0 text-start text-decoration-none fw-semibold"
+                                                    aria-expanded={expanded} aria-controls={expanded ? editorId : undefined}
+                                                    onClick={() => setExpandedKey(expanded ? null : key)}>
+                                                    <i className={`bi bi-chevron-${expanded ? "down" : "right"} me-2`} aria-hidden="true" />
+                                                    <span className="text-body-secondary me-2">#{customerId}</span>{name}
+                                                </button>
+                                            </th>
+                                            <td>{streetAddress}, {postalCode} {city}</td>
+                                            <td>{cleaner}</td>
+                                            <td>
+                                                {regular && (
+                                                    <div>
+                                                        {interval === 1 ? "Every week" : `Every ${interval} weeks`}
+                                                        {" · "}{customer.regularCleaning.durationMinutes} min
+                                                    </div>
+                                                )}
+                                                {extras.map((visit) => (
+                                                    <div key={visit.visitId}>
+                                                        Extra visit · {visit.startTime.slice(0, 5)} · {visit.durationMinutes} min
+                                                    </div>
+                                                ))}
+                                            </td>
+                                            <td>{assignedId === null ? "Needs a cleaner" : cleanerNames.get(assignedId) ?? `#${assignedId}`}</td>
+                                        </tr>
+                                        {expanded && (
+                                            <tr id={editorId}>
+                                                <td colSpan={5} className="bg-body-tertiary px-3 pb-3">
+                                                    <CleanerSelectionForm
+                                                        customer={customer}
+                                                        employees={employees}
+                                                        loadFailed={employeeLoadFailed}
+                                                        assignedId={assignedId}
+                                                        suggestedId={regularEmployeeId}
+                                                        emptyLabel="No cleaner assigned"
+                                                        onCancel={() => setExpandedKey(null)}
+                                                        onSave={async (employeeId) => {
+                                                            await onSaveAssignment(date, customerId, employeeId);
+                                                            setExpandedKey((current) => current === key ? null : current);
+                                                        }}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </Fragment>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </section>
+    );
+}
+
+export default DayVisits;

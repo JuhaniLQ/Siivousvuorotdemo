@@ -54,6 +54,7 @@ public class CustomerEntity {
     private LocalDate regularCleaningStartsOn;
     private Integer repeatEveryWeeks;
     private Boolean regularCleaningPaused;
+    private Integer regularCleaningDurationMinutes;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.REMOVE)
     @OrderBy("visitDate ASC, startTime ASC")
@@ -63,10 +64,15 @@ public class CustomerEntity {
         this.regularEmployee = employee;
     }
 
-    public void setRegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused) {
+    public void setRegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused, Integer durationMinutes) {
         this.regularCleaningStartsOn = startsOn;
         this.repeatEveryWeeks = repeatEveryWeeks;
         this.regularCleaningPaused = paused;
+        this.regularCleaningDurationMinutes = durationMinutes;
+    }
+
+    public int regularCleaningDurationMinutes() {
+        return regularCleaningDurationMinutes == null ? 120 : regularCleaningDurationMinutes;
     }
 
     public CustomerEntity(String name, String phone, String streetAddress, String postalCode, String city,

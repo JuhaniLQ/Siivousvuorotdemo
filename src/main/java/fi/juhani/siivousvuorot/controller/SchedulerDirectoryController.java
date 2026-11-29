@@ -174,7 +174,7 @@ public class SchedulerDirectoryController {
         EmployeeEntity regularEmployee = customer.getRegularEmployee();
         RegularCleaning regularCleaning = customer.getRegularCleaningStartsOn() == null ? null
                 : new RegularCleaning(customer.getRegularCleaningStartsOn(), customer.getRepeatEveryWeeks(),
-                        Boolean.TRUE.equals(customer.getRegularCleaningPaused()));
+                        Boolean.TRUE.equals(customer.getRegularCleaningPaused()), customer.regularCleaningDurationMinutes());
         return new CustomerResponse(customer.getCustomerId(), customer.getName(), customer.getPhone(),
                 customer.getStreetAddress(), customer.getPostalCode(), customer.getCity(),
                 regularEmployee == null ? null : regularEmployee.getEmployeeId(), customer.getCleaningInstructions(),
@@ -204,7 +204,12 @@ public class SchedulerDirectoryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Provide startsOn and repeatEveryWeeks of 1, 2 or 4");
         }
-        customer.setRegularCleaning(request.startsOn(), interval, request.paused());
+        Integer duration = request.durationMinutes();
+        if (duration != null && duration <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "durationMinutes must be positive");
+        }
+        customer.setRegularCleaning(request.startsOn(), interval, Boolean.TRUE.equals(request.paused()),
+                duration == null ? customer.getRegularCleaningDurationMinutes() : duration);
     }
 
     private EmployeeEntity findEmployee(Integer employeeId) {
@@ -259,7 +264,7 @@ public class SchedulerDirectoryController {
                                    String cleaningInstructions, RegularCleaning regularCleaning,
                                    List<ExtraVisitResponse> extraVisits) {}
 
-    public record RegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused) {}
+    public record RegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, Boolean paused, Integer durationMinutes) {}
 
     public record RegularCleanerRequest(Integer regularEmployeeId) {}
 

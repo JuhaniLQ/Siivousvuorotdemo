@@ -1,0 +1,314 @@
+[
+  {
+    "name": "Lehto household",
+    "phone": "+358 00 000 0001",
+    "streetAddress": "Mallikuja 4 B 12",
+    "postalCode": "01300",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-10-05",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Virtanen household",
+    "phone": "+358 00 000 0002",
+    "streetAddress": "Esimerkkitie 8 A 3",
+    "postalCode": "01350",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-10-13",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Korhonen household",
+    "phone": "+358 00 000 0003",
+    "streetAddress": "Testikuja 12 C 5",
+    "postalCode": "01600",
+    "city": "Vantaa",
+    "cleaningInstructions": "Do not clean the office.",
+    "regularCleaning": {
+      "startsOn": "2026-10-21",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Nieminen household",
+    "phone": "+358 00 000 0004",
+    "streetAddress": "Mallipolku 6",
+    "postalCode": "01400",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-11-05",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Mäkinen household",
+    "phone": "+358 00 000 0005",
+    "streetAddress": "Esimerkkikuja 15 B 8",
+    "postalCode": "01620",
+    "city": "Vantaa",
+    "cleaningInstructions": "Use fragrance-free products.",
+    "regularCleaning": {
+      "startsOn": "2026-11-13",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Laine household",
+    "phone": "+358 00 000 0006",
+    "streetAddress": "Mallitie 22 A 4",
+    "postalCode": "01510",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-12-07",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Heikkinen household",
+    "phone": "+358 00 000 0007",
+    "streetAddress": "Testipolku 9 D 16",
+    "postalCode": "01200",
+    "city": "Vantaa",
+    "cleaningInstructions": "There is a cat in the apartment.",
+    "regularCleaning": {
+      "startsOn": "2026-12-16",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Salonen household",
+    "phone": "+358 00 000 0008",
+    "streetAddress": "Esimerkkipolku 3",
+    "postalCode": "01700",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2027-01-11",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hämäläinen household",
+    "phone": "+358 00 000 0009",
+    "streetAddress": "Mallikuja 7 A 12",
+    "postalCode": "00100",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-10-05",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Koskinen household",
+    "phone": "+358 00 000 0010",
+    "streetAddress": "Esimerkkitie 14 B 6",
+    "postalCode": "00200",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-10-14",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Järvinen household",
+    "phone": "+358 00 000 0011",
+    "streetAddress": "Testikuja 3 C 21",
+    "postalCode": "00500",
+    "city": "Helsinki",
+    "cleaningInstructions": "Do not move items on the desks.",
+    "regularCleaning": {
+      "startsOn": "2026-10-23",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kallio household",
+    "phone": "+358 00 000 0012",
+    "streetAddress": "Mallipolku 18 A 9",
+    "postalCode": "00300",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-11-03",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Aaltonen household",
+    "phone": "+358 00 000 0013",
+    "streetAddress": "Esimerkkikuja 5 B 14",
+    "postalCode": "00700",
+    "city": "Helsinki",
+    "cleaningInstructions": "Use fragrance-free cleaning products.",
+    "regularCleaning": {
+      "startsOn": "2026-11-19",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Rantanen household",
+    "phone": "+358 00 000 0014",
+    "streetAddress": "Mallitie 26 D 32",
+    "postalCode": "00800",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-12-02",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Tuominen household",
+    "phone": "+358 00 000 0015",
+    "streetAddress": "Testipolku 11 A 4",
+    "postalCode": "00900",
+    "city": "Helsinki",
+    "cleaningInstructions": "Do not clean the balcony.",
+    "regularCleaning": {
+      "startsOn": "2026-12-15",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Laaksonen household",
+    "phone": "+358 00 000 0016",
+    "streetAddress": "Esimerkkipolku 8 C 17",
+    "postalCode": "00600",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2027-01-07",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Saarinen household",
+    "phone": "+358 00 000 0017",
+    "streetAddress": "Mallikuja 12 A 5",
+    "postalCode": "02100",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-10-06",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Heinonen household",
+    "phone": "+358 00 000 0018",
+    "streetAddress": "Esimerkkitie 8 B 14",
+    "postalCode": "02230",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-10-15",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Niskanen household",
+    "phone": "+358 00 000 0019",
+    "streetAddress": "Testikuja 6 C 9",
+    "postalCode": "02600",
+    "city": "Espoo",
+    "cleaningInstructions": "Do not enter the guest bedroom.",
+    "regularCleaning": {
+      "startsOn": "2026-10-26",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Lindholm household",
+    "phone": "+358 00 000 0020",
+    "streetAddress": "Mallipolku 24",
+    "postalCode": "02700",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-11-04",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Ojala household",
+    "phone": "+358 00 000 0021",
+    "streetAddress": "Esimerkkikuja 11 A 7",
+    "postalCode": "02320",
+    "city": "Espoo",
+    "cleaningInstructions": "Use the customer's vacuum cleaner.",
+    "regularCleaning": {
+      "startsOn": "2026-11-20",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  },
+  {
+    "name": "Salmi household",
+    "phone": "+358 00 000 0022",
+    "streetAddress": "Mallitie 17 B 3",
+    "postalCode": "02200",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2026-12-03",
+      "repeatEveryWeeks": 1,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kinnunen household",
+    "phone": "+358 00 000 0023",
+    "streetAddress": "Testipolku 4 D 18",
+    "postalCode": "02770",
+    "city": "Espoo",
+    "cleaningInstructions": "There is a dog in the house.",
+    "regularCleaning": {
+      "startsOn": "2026-12-14",
+      "repeatEveryWeeks": 2,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hakala household",
+    "phone": "+358 00 000 0024",
+    "streetAddress": "Esimerkkipolku 9",
+    "postalCode": "02940",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularCleaning": {
+      "startsOn": "2027-01-12",
+      "repeatEveryWeeks": 4,
+      "paused": false
+    }
+  }
+]

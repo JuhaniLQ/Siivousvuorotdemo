@@ -1,0 +1,14 @@
+package fi.juhani.siivousvuorot.repository;
+
+import fi.juhani.siivousvuorot.entity.VisitAssignmentEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+public interface VisitAssignmentRepository extends JpaRepository<VisitAssignmentEntity, Integer> {
+    Optional<VisitAssignmentEntity> findByCustomerCustomerIdAndVisitDate(Integer customerId, LocalDate visitDate);
+
+    List<VisitAssignmentEntity> findAllByEmployeeEmployeeIdAndVisitDate(Integer employeeId, LocalDate visitDate);
+}
