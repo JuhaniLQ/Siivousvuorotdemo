@@ -38,7 +38,7 @@ public class FileUploadServiceImpl implements FileUploadService {
                     .build();
             PutObjectResponse response = s3Client.putObject(putObjectRequest, RequestBody.fromBytes(file.getBytes()));
             if (response.sdkHttpResponse().isSuccessful()) {
-                return "https://pub-3724053e725b4b928b8ed3faa08512f6.r2.dev/" + key;
+                return "https://pub-45135e26b0814c63ba6eecd684529fab.r2.dev/" + key;
             }
             else throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while uploading the image");
         }catch (IOException e) {
