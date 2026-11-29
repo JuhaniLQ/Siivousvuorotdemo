@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import CustomerList from "./CustomerList.jsx";
 import "./DirectoryList.css";
 
 const transportModes = {
@@ -8,57 +9,9 @@ const transportModes = {
     WALKING: "Walking",
 };
 
-const helsinkiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" });
-const shortDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
-const fullDate = new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC", month: "short", day: "numeric", year: "numeric",
-});
-const dateList = new Intl.ListFormat("en");
-
-function formatDate(date, today) {
-    const formatter = date.slice(0, 4) === today.slice(0, 4) ? shortDate : fullDate;
-    return formatter.format(new Date(`${date}T00:00:00Z`));
-}
-
-function customerCleaningDetails(record) {
-    const today = helsinkiDate.format(new Date());
-    const regular = record.regularCleaning;
-    let regularStatus = "Currently not regularly cleaned";
-    if (regular && !regular.paused) {
-        const frequency = regular.repeatEveryWeeks === 1 ? "Every week" : `Every ${regular.repeatEveryWeeks} weeks`;
-        const startLabel = regular.startsOn > today ? "starts" : "started";
-        regularStatus = `${frequency} · ${startLabel} ${formatDate(regular.startsOn, today)}`;
-    }
-
-    const fields = [["Regular cleaning", regularStatus]];
-    const dates = (record.extraVisits ?? [])
-        .map((visit) => visit.visitDate)
-        .filter((date) => date >= today);
-    if (dates.length > 0) {
-        fields.push(["Extra visits booked for", dateList.format(dates.map((date) => formatDate(date, today)))]);
-    }
-    return fields;
-}
-
-const directories = {
-    employees: {
-        idField: "employeeId",
-        details: (record) => [["Transport mode", transportModes[record.transportMode]]],
-    },
-    customers: {
-        idField: "customerId",
-        details: (record) => [
-            ["Regular cleaner", record.regularEmployeeId == null ? null : `#${record.regularEmployeeId}`],
-            ["Cleaning instructions", record.cleaningInstructions],
-            ...customerCleaningDetails(record),
-        ],
-    },
-};
-
 function DirectoryList({ directory }) {
     const [records, setRecords] = useState(null);
     const [failed, setFailed] = useState(false);
-    const { idField, details } = directories[directory];
 
     useEffect(() => {
         const controller = new AbortController();
@@ -96,14 +49,21 @@ function DirectoryList({ directory }) {
     if (records.length === 0) {
         return <p className="mt-3 text-body-secondary">No {directory} yet.</p>;
     }
+    if (directory === "customers") {
+        return <CustomerList customers={records} />;
+    }
 
     return (
         <ul className="directory-list list-unstyled mt-3">
             {records.map((record) => {
-                const id = record[idField];
+                const id = record.employeeId;
                 const locality = [record.postalCode, record.city].filter(Boolean).join(" ");
                 const address = [record.streetAddress, locality].filter(Boolean).join(", ");
-                const fields = [["Phone", record.phone], ["Address", address], ...details(record)];
+                const fields = [
+                    ["Phone", record.phone],
+                    ["Address", address],
+                    ["Transport mode", transportModes[record.transportMode]],
+                ];
 
                 return (
                     <li className="directory-card border rounded p-3" key={id}>
