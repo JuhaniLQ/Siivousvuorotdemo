@@ -1,4 +1,7 @@
 import { Fragment, useState } from "react";
+import RegularCleanerPicker from "./RegularCleanerPicker.jsx";
+
+const filterCities = ["Vantaa", "Helsinki", "Espoo"];
 
 const helsinkiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" });
 const shortDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
@@ -20,15 +23,24 @@ function regularStatus(regular, today) {
     return `${frequency} · ${startLabel} ${formatDate(regular.startsOn, today)}`;
 }
 
-function CustomerList({ customers }) {
+function CustomerList({ customers, onCustomerUpdated }) {
     const [search, setSearch] = useState("");
+    const [selectedCities, setSelectedCities] = useState([]);
     const [expandedId, setExpandedId] = useState(null);
     const today = helsinkiDate.format(new Date());
     const searchTerms = search.toLocaleLowerCase().trim().split(/\s+/);
     const visibleCustomers = customers.filter(({ customerId, name, streetAddress, postalCode, city }) => {
+        const matchesCity = selectedCities.length === 0
+            || selectedCities.includes(city?.trim().toLocaleLowerCase());
         const text = [`#${customerId}`, name, streetAddress, postalCode, city].join(" ").toLocaleLowerCase();
-        return searchTerms.every((term) => text.includes(term));
+        return matchesCity && searchTerms.every((term) => text.includes(term));
     });
+
+    function toggleCity(city) {
+        setSelectedCities((current) => current.includes(city)
+            ? current.filter((selected) => selected !== city)
+            : [...current, city]);
+    }
 
     return (
         <div className="mt-3">
@@ -41,8 +53,25 @@ function CustomerList({ customers }) {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
             />
+            <div className="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter by city">
+                {filterCities.map((city) => {
+                    const filter = city.toLocaleLowerCase();
+                    const selected = selectedCities.includes(filter);
+                    return (
+                        <button
+                            key={city}
+                            type="button"
+                            className={`btn btn-sm ${selected ? "btn-dark" : "btn-outline-dark"}`}
+                            aria-pressed={selected}
+                            onClick={() => toggleCity(filter)}
+                        >
+                            {city}
+                        </button>
+                    );
+                })}
+            </div>
             {visibleCustomers.length === 0 ? (
-                <p className="text-body-secondary" role="status">No customers match your search.</p>
+                <p className="text-body-secondary" role="status">No customers match.</p>
             ) : (
                 <div className="table-responsive">
                     <table className="table align-middle mb-0">
@@ -64,7 +93,6 @@ function CustomerList({ customers }) {
                                 const details = [
                                     ["Phone", phone],
                                     ["Address", `${streetAddress}, ${postalCode} ${city}`],
-                                    ["Regular cleaner", customer.regularEmployeeId == null ? null : `#${customer.regularEmployeeId}`],
                                     ["Cleaning instructions", customer.cleaningInstructions],
                                 ];
 
@@ -110,6 +138,10 @@ function CustomerList({ customers }) {
                                                         ) : "—"}
                                                     </dd>
                                                 </dl>
+                                                {expanded && <RegularCleanerPicker
+                                                    customer={customer}
+                                                    onCustomerUpdated={onCustomerUpdated}
+                                                />}
                                             </td>
                                         </tr>
                                     </Fragment>

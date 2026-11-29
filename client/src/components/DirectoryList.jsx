@@ -50,7 +50,10 @@ function DirectoryList({ directory }) {
         return <p className="mt-3 text-body-secondary">No {directory} yet.</p>;
     }
     if (directory === "customers") {
-        return <CustomerList customers={records} />;
+        return <CustomerList customers={records} onCustomerUpdated={(updated) => {
+            setRecords((current) => current.map((customer) =>
+                customer.customerId === updated.customerId ? updated : customer));
+        }} />;
     }
 
     return (

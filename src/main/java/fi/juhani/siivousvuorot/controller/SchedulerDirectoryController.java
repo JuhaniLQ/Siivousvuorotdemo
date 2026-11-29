@@ -104,18 +104,13 @@ public class SchedulerDirectoryController {
     @PostMapping(path = "/customers", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerResponse createCustomer(@RequestBody CustomerRequest request) {
-        Integer regularEmployeeId = request.regularEmployeeId();
-        EmployeeEntity regularEmployee = regularEmployeeId == null ? null : employees.findById(regularEmployeeId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "regularEmployeeId must refer to an existing employee"));
-
         CustomerEntity customer = new CustomerEntity(
                 required("name", request.name()),
                 required("phone", request.phone()),
                 required("streetAddress", request.streetAddress()),
                 required("postalCode", request.postalCode()),
                 required("city", request.city()),
-                regularEmployee,
+                resolveRegularEmployee(request.regularEmployeeId()),
                 Objects.requireNonNullElse(request.cleaningInstructions(), ""));
         if (request.regularCleaning() != null) {
             setRegularCleaning(customer, request.regularCleaning());
@@ -128,6 +123,15 @@ public class SchedulerDirectoryController {
         return customers.findAll(Sort.by("customerId")).stream()
                 .map(SchedulerDirectoryController::toCustomerResponse)
                 .toList();
+    }
+
+    @PutMapping(path = "/customers/{customerId}/regular-cleaner", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public CustomerResponse updateRegularCleaner(@PathVariable("customerId") Integer customerId,
+                                                  @RequestBody RegularCleanerRequest request) {
+        CustomerEntity customer = findCustomer(customerId);
+        customer.setRegularEmployee(resolveRegularEmployee(request.regularEmployeeId()));
+        return toCustomerResponse(customer);
     }
 
     @PutMapping(path = "/customers/{customerId}/regular-cleaning", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -186,6 +190,12 @@ public class SchedulerDirectoryController {
     private CustomerEntity findCustomer(Integer customerId) {
         return customers.findById(customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
+    }
+
+    private EmployeeEntity resolveRegularEmployee(Integer employeeId) {
+        return employeeId == null ? null : employees.findById(employeeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "regularEmployeeId must refer to an existing employee"));
     }
 
     private static void setRegularCleaning(CustomerEntity customer, RegularCleaning request) {
@@ -250,6 +260,8 @@ public class SchedulerDirectoryController {
                                    List<ExtraVisitResponse> extraVisits) {}
 
     public record RegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused) {}
+
+    public record RegularCleanerRequest(Integer regularEmployeeId) {}
 
     public record ExtraVisitRequest(LocalDate visitDate, LocalTime startTime, Integer durationMinutes) {}
 

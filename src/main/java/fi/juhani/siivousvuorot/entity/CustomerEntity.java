@@ -59,6 +59,10 @@ public class CustomerEntity {
     @OrderBy("visitDate ASC, startTime ASC")
     private List<ExtraCleaningVisitEntity> extraVisits = new ArrayList<>();
 
+    public void setRegularEmployee(EmployeeEntity employee) {
+        this.regularEmployee = employee;
+    }
+
     public void setRegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused) {
         this.regularCleaningStartsOn = startsOn;
         this.repeatEveryWeeks = repeatEveryWeeks;
