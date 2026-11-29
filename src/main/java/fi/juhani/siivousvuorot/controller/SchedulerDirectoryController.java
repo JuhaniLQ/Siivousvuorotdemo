@@ -4,9 +4,11 @@ import fi.juhani.siivousvuorot.entity.CustomerEntity;
 import fi.juhani.siivousvuorot.entity.EmployeeAbsenceEntity;
 import fi.juhani.siivousvuorot.entity.EmployeeEntity;
 import fi.juhani.siivousvuorot.entity.EmployeeEntity.TransportMode;
+import fi.juhani.siivousvuorot.entity.ExtraCleaningVisitEntity;
 import fi.juhani.siivousvuorot.repository.CustomerRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeAbsenceRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeRepository;
+import fi.juhani.siivousvuorot.repository.ExtraCleaningVisitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,6 +38,7 @@ public class SchedulerDirectoryController {
     private final EmployeeRepository employees;
     private final CustomerRepository customers;
     private final EmployeeAbsenceRepository employeeAbsences;
+    private final ExtraCleaningVisitRepository extraVisits;
 
     @PostMapping(path = "/employees", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -105,15 +109,18 @@ public class SchedulerDirectoryController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "regularEmployeeId must refer to an existing employee"));
 
-        CustomerEntity customer = customers.save(new CustomerEntity(
+        CustomerEntity customer = new CustomerEntity(
                 required("name", request.name()),
                 required("phone", request.phone()),
                 required("streetAddress", request.streetAddress()),
                 required("postalCode", request.postalCode()),
                 required("city", request.city()),
                 regularEmployee,
-                Objects.requireNonNullElse(request.cleaningInstructions(), "")));
-        return toCustomerResponse(customer);
+                Objects.requireNonNullElse(request.cleaningInstructions(), ""));
+        if (request.regularCleaning() != null) {
+            setRegularCleaning(customer, request.regularCleaning());
+        }
+        return toCustomerResponse(customers.save(customer));
     }
 
     @GetMapping("/customers")
@@ -123,13 +130,34 @@ public class SchedulerDirectoryController {
                 .toList();
     }
 
+    @PutMapping(path = "/customers/{customerId}/regular-cleaning", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public CustomerResponse updateRegularCleaning(@PathVariable("customerId") Integer customerId,
+                                                   @RequestBody RegularCleaning request) {
+        CustomerEntity customer = findCustomer(customerId);
+        setRegularCleaning(customer, request);
+        return toCustomerResponse(customer);
+    }
+
+    @PostMapping(path = "/customers/{customerId}/extra-visits", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ExtraVisitResponse createExtraVisit(@PathVariable("customerId") Integer customerId,
+                                                @RequestBody ExtraVisitRequest request) {
+        if (request.visitDate() == null || request.startTime() == null || request.durationMinutes() == null
+                || request.durationMinutes() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Provide visitDate, startTime and a positive durationMinutes");
+        }
+        ExtraCleaningVisitEntity visit = extraVisits.save(new ExtraCleaningVisitEntity(
+                findCustomer(customerId), request.visitDate(), request.startTime(), request.durationMinutes()));
+        return toExtraVisitResponse(visit);
+    }
+
     @DeleteMapping("/customers/{customerId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
     public void deleteCustomer(@PathVariable("customerId") Integer customerId) {
-        CustomerEntity customer = customers.findById(customerId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
-        customers.delete(customer);
+        customers.delete(findCustomer(customerId));
     }
 
     private static EmployeeResponse toEmployeeResponse(EmployeeEntity employee) {
@@ -140,9 +168,33 @@ public class SchedulerDirectoryController {
 
     private static CustomerResponse toCustomerResponse(CustomerEntity customer) {
         EmployeeEntity regularEmployee = customer.getRegularEmployee();
+        RegularCleaning regularCleaning = customer.getRegularCleaningStartsOn() == null ? null
+                : new RegularCleaning(customer.getRegularCleaningStartsOn(), customer.getRepeatEveryWeeks(),
+                        Boolean.TRUE.equals(customer.getRegularCleaningPaused()));
         return new CustomerResponse(customer.getCustomerId(), customer.getName(), customer.getPhone(),
                 customer.getStreetAddress(), customer.getPostalCode(), customer.getCity(),
-                regularEmployee == null ? null : regularEmployee.getEmployeeId(), customer.getCleaningInstructions());
+                regularEmployee == null ? null : regularEmployee.getEmployeeId(), customer.getCleaningInstructions(),
+                regularCleaning, customer.getExtraVisits().stream()
+                        .map(SchedulerDirectoryController::toExtraVisitResponse).toList());
+    }
+
+    private static ExtraVisitResponse toExtraVisitResponse(ExtraCleaningVisitEntity visit) {
+        return new ExtraVisitResponse(visit.getVisitId(), visit.getVisitDate(), visit.getStartTime(),
+                visit.getDurationMinutes());
+    }
+
+    private CustomerEntity findCustomer(Integer customerId) {
+        return customers.findById(customerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
+    }
+
+    private static void setRegularCleaning(CustomerEntity customer, RegularCleaning request) {
+        Integer interval = request.repeatEveryWeeks();
+        if (request.startsOn() == null || interval == null || (interval != 1 && interval != 2 && interval != 4)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Provide startsOn and repeatEveryWeeks of 1, 2 or 4");
+        }
+        customer.setRegularCleaning(request.startsOn(), interval, request.paused());
     }
 
     private EmployeeEntity findEmployee(Integer employeeId) {
@@ -190,9 +242,16 @@ public class SchedulerDirectoryController {
     public record EmployeeAvailability(Integer employeeId, LocalDate date, boolean available) {}
 
     public record CustomerRequest(String name, String phone, String streetAddress, String postalCode, String city,
-                                  Integer regularEmployeeId, String cleaningInstructions) {}
+                                  Integer regularEmployeeId, String cleaningInstructions, RegularCleaning regularCleaning) {}
 
     public record CustomerResponse(Integer customerId, String name, String phone, String streetAddress,
                                    String postalCode, String city, Integer regularEmployeeId,
-                                   String cleaningInstructions) {}
+                                   String cleaningInstructions, RegularCleaning regularCleaning,
+                                   List<ExtraVisitResponse> extraVisits) {}
+
+    public record RegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused) {}
+
+    public record ExtraVisitRequest(LocalDate visitDate, LocalTime startTime, Integer durationMinutes) {}
+
+    public record ExtraVisitResponse(Integer visitId, LocalDate visitDate, LocalTime startTime, int durationMinutes) {}
 }

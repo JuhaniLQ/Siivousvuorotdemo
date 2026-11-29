@@ -8,6 +8,38 @@ const transportModes = {
     WALKING: "Walking",
 };
 
+const helsinkiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" });
+const shortDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+const fullDate = new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC", month: "short", day: "numeric", year: "numeric",
+});
+const dateList = new Intl.ListFormat("en");
+
+function formatDate(date, today) {
+    const formatter = date.slice(0, 4) === today.slice(0, 4) ? shortDate : fullDate;
+    return formatter.format(new Date(`${date}T00:00:00Z`));
+}
+
+function customerCleaningDetails(record) {
+    const today = helsinkiDate.format(new Date());
+    const regular = record.regularCleaning;
+    let regularStatus = "Currently not regularly cleaned";
+    if (regular && !regular.paused) {
+        const frequency = regular.repeatEveryWeeks === 1 ? "Every week" : `Every ${regular.repeatEveryWeeks} weeks`;
+        const startLabel = regular.startsOn > today ? "starts" : "started";
+        regularStatus = `${frequency} · ${startLabel} ${formatDate(regular.startsOn, today)}`;
+    }
+
+    const fields = [["Regular cleaning", regularStatus]];
+    const dates = (record.extraVisits ?? [])
+        .map((visit) => visit.visitDate)
+        .filter((date) => date >= today);
+    if (dates.length > 0) {
+        fields.push(["Extra visits booked for", dateList.format(dates.map((date) => formatDate(date, today)))]);
+    }
+    return fields;
+}
+
 const directories = {
     employees: {
         idField: "employeeId",
@@ -18,6 +50,7 @@ const directories = {
         details: (record) => [
             ["Regular cleaner", record.regularEmployeeId == null ? null : `#${record.regularEmployeeId}`],
             ["Cleaning instructions", record.cleaningInstructions],
+            ...customerCleaningDetails(record),
         ],
     },
 };

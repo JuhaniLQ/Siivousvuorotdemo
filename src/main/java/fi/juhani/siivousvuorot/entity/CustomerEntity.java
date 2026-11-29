@@ -1,5 +1,6 @@
 package fi.juhani.siivousvuorot.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -8,10 +9,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "customers", options = "AUTO_INCREMENT=101")
@@ -43,6 +50,20 @@ public class CustomerEntity {
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String cleaningInstructions;
+
+    private LocalDate regularCleaningStartsOn;
+    private Integer repeatEveryWeeks;
+    private Boolean regularCleaningPaused;
+
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.REMOVE)
+    @OrderBy("visitDate ASC, startTime ASC")
+    private List<ExtraCleaningVisitEntity> extraVisits = new ArrayList<>();
+
+    public void setRegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, boolean paused) {
+        this.regularCleaningStartsOn = startsOn;
+        this.repeatEveryWeeks = repeatEveryWeeks;
+        this.regularCleaningPaused = paused;
+    }
 
     public CustomerEntity(String name, String phone, String streetAddress, String postalCode, String city,
                           EmployeeEntity regularEmployee, String cleaningInstructions) {
