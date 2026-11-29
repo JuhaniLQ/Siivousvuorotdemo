@@ -1,0 +1,30 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import Menubar from "./components/menubar/menubar.jsx";
+import { schedulerTabs } from "./schedulerTabs.js";
+
+const App = () => {
+    return (
+        <>
+            <Menubar />
+            <main className="container py-4">
+                <Routes>
+                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                    {schedulerTabs.map(({ path, title, description }) => (
+                        <Route
+                            key={path}
+                            path={path}
+                            element={
+                                <header className="border-bottom pb-3">
+                                    <h1>{title}</h1>
+                                    <p className="text-body-secondary mb-0">{description}</p>
+                                </header>
+                            }
+                        />
+                    ))}
+                </Routes>
+            </main>
+        </>
+    );
+};
+
+export default App;
