@@ -27,6 +27,21 @@ function startOfWeek(date) {
     return shiftDays(date, -((date.getUTCDay() + 6) % 7));
 }
 
+function isoWeekNumber(date) {
+    const monday = startOfWeek(date);
+    const weekYear = shiftDays(monday, 3).getUTCFullYear();
+    const firstMonday = startOfWeek(new Date(Date.UTC(weekYear, 0, 4)));
+    return 1 + (monday - firstMonday) / (7 * 24 * 60 * 60 * 1000);
+}
+
+function weeklyVisitCounts(customers, selectedDate) {
+    const monday = startOfWeek(selectedDate);
+    return weekdays.map((day, index) => {
+        const date = shiftDays(monday, index).toISOString().slice(0, 10);
+        return { day, date, count: customers === null ? null : summarizeVisits(visitsOnDate(customers, date)).count };
+    });
+}
+
 function calendarWeeks(date, view) {
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth();
@@ -68,8 +83,16 @@ function ScheduleCalendar() {
     const selectedVisits = visitsOnDate(customers ?? [], selectedKey);
     const unassignedVisits = selectedVisits.filter(({ customer }) => !assignments.has(assignmentKey(selectedKey, customer.customerId)));
     const result = regularAssignmentResult?.date === selectedKey ? regularAssignmentResult : null;
-    const selectedDateLabel = dayLabel.format(new Date(`${selectedKey}T00:00:00Z`));
+    const selectedDate = new Date(`${selectedKey}T00:00:00Z`);
+    const selectedDateLabel = dayLabel.format(selectedDate);
+    const weeklyCounts = weeklyVisitCounts(customers, selectedDate);
+    const peakCount = Math.max(1, ...weeklyCounts.map(({ count }) => count ?? 0));
     const hasAssignments = selectedVisits.some(({ customer }) => assignments.has(assignmentKey(selectedKey, customer.customerId)));
+
+    function selectDate(key) {
+        setDate(new Date(`${key}T00:00:00Z`));
+        setSelectedKey(key);
+    }
 
     useEffect(() => {
         const controller = new AbortController();
@@ -165,10 +188,7 @@ function ScheduleCalendar() {
                         <button type="button" className="btn btn-outline-dark" aria-label={`Previous ${view}`}
                             onClick={() => setDate((current) => shiftPeriod(current, view, -1))}>Previous</button>
                         <button type="button" className="btn btn-outline-dark"
-                            onClick={() => {
-                                setDate(new Date(`${todayKey}T00:00:00Z`));
-                                setSelectedKey(todayKey);
-                            }}>Today</button>
+                            onClick={() => selectDate(todayKey)}>Today</button>
                         <button type="button" className="btn btn-outline-dark" aria-label={`Next ${view}`}
                             onClick={() => setDate((current) => shiftPeriod(current, view, 1))}>Next</button>
                     </div>
@@ -211,10 +231,7 @@ function ScheduleCalendar() {
                                                 aria-label={dayLabel.format(day) + visitLabel}
                                                 aria-current={today ? "date" : undefined}
                                                 aria-pressed={key === selectedKey}
-                                                onClick={() => {
-                                                    setDate(day);
-                                                    setSelectedKey(key);
-                                                }}>
+                                                onClick={() => selectDate(key)}>
                                                 <time dateTime={key}
                                                     className={`schedule-day-number ${today ? "bg-dark text-white rounded-circle" : ""}`}>
                                                     {day.getUTCDate()}
@@ -267,6 +284,26 @@ function ScheduleCalendar() {
                         </p>
                     )}
                 </div>
+                <figure className="schedule-bar-chart mb-0">
+                    <figcaption className="small fw-semibold mb-1">Week {isoWeekNumber(selectedDate)} visits by date</figcaption>
+                    <ul className="schedule-chart-bars list-unstyled mb-0" aria-label="Visits by weekday">
+                        {weeklyCounts.map(({ day, date: key, count }) => (
+                            <li key={key} className="schedule-chart-day">
+                                <button type="button" className="schedule-chart-select"
+                                    aria-label={count === null ? day : `${day}, ${count} ${count === 1 ? "visit" : "visits"}`}
+                                    aria-pressed={key === selectedKey} onClick={() => selectDate(key)}>
+                                    <span className="schedule-chart-track" aria-hidden="true">
+                                        <span className="schedule-chart-bar bg-dark rounded-top"
+                                            style={{ height: `${(count ?? 0) / peakCount * 100}%` }}>
+                                            <span className="schedule-chart-value small">{count}</span>
+                                        </span>
+                                    </span>
+                                    <span className="schedule-chart-weekday" aria-hidden="true">{day.slice(0, 3)}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </figure>
             </div>
             <DayVisits
                 visits={selectedVisits}
