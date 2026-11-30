@@ -17,6 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,7 +58,7 @@ public class CustomerEntity {
     private Integer regularCleaningDurationMinutes;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.REMOVE)
-    @OrderBy("visitDate ASC, startTime ASC")
+    @OrderBy("visitDate ASC, visitId ASC")
     private List<ExtraCleaningVisitEntity> extraVisits = new ArrayList<>();
 
     public void setRegularEmployee(EmployeeEntity employee) {
@@ -73,6 +74,13 @@ public class CustomerEntity {
 
     public int regularCleaningDurationMinutes() {
         return regularCleaningDurationMinutes == null ? 120 : regularCleaningDurationMinutes;
+    }
+
+    public boolean hasRegularVisitOn(LocalDate date) {
+        if (regularCleaningStartsOn == null || repeatEveryWeeks == null || repeatEveryWeeks <= 0
+                || Boolean.TRUE.equals(regularCleaningPaused)) return false;
+        long elapsed = ChronoUnit.DAYS.between(regularCleaningStartsOn, date);
+        return elapsed >= 0 && elapsed % (7L * repeatEveryWeeks) == 0;
     }
 
     public CustomerEntity(String name, String phone, String streetAddress, String postalCode, String city,

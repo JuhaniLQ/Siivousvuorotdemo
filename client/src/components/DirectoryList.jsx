@@ -9,6 +9,45 @@ const transportModes = {
     WALKING: "Walking",
 };
 
+function groupEmployeesByCity(records) {
+    const groups = new Map();
+    for (const record of records) {
+        const city = record.city?.trim() ?? "";
+        const key = city.toLocaleLowerCase("fi");
+        if (!groups.has(key)) groups.set(key, { key, city, employees: [] });
+        groups.get(key).employees.push(record);
+    }
+    return [...groups.values()].sort((a, b) =>
+        Number(!a.city) - Number(!b.city) || a.city.localeCompare(b.city, "fi"));
+}
+
+function EmployeeCard({ employee }) {
+    const locality = [employee.postalCode, employee.city].filter(Boolean).join(" ");
+    const address = [employee.streetAddress, locality].filter(Boolean).join(", ");
+    const fields = [
+        ["Phone", employee.phone],
+        ["Address", address],
+        ["Transport mode", transportModes[employee.transportMode]],
+    ];
+
+    return (
+        <li className="directory-card border rounded p-3">
+            <h3 className="h5 d-flex align-items-baseline gap-2">
+                <span className="text-body-secondary">#{employee.employeeId}</span>
+                <span>{employee.name}</span>
+            </h3>
+            <dl className="mb-0">
+                {fields.map(([label, value]) => (
+                    <div className="d-flex flex-wrap column-gap-2" key={label}>
+                        <dt>{label}</dt>
+                        <dd className="mb-0 text-break">{value || "—"}</dd>
+                    </div>
+                ))}
+            </dl>
+        </li>
+    );
+}
+
 function DirectoryList({ directory }) {
     const [records, setRecords] = useState(null);
     const [failed, setFailed] = useState(false);
@@ -57,35 +96,19 @@ function DirectoryList({ directory }) {
     }
 
     return (
-        <ul className="directory-list list-unstyled mt-3">
-            {records.map((record) => {
-                const id = record.employeeId;
-                const locality = [record.postalCode, record.city].filter(Boolean).join(" ");
-                const address = [record.streetAddress, locality].filter(Boolean).join(", ");
-                const fields = [
-                    ["Phone", record.phone],
-                    ["Address", address],
-                    ["Transport mode", transportModes[record.transportMode]],
-                ];
-
-                return (
-                    <li className="directory-card border rounded p-3" key={id}>
-                        <h2 className="h5 d-flex align-items-baseline gap-2">
-                            <span className="text-body-secondary">#{id}</span>
-                            <span>{record.name}</span>
-                        </h2>
-                        <dl className="mb-0">
-                            {fields.map(([label, value]) => (
-                                <div className="d-flex flex-wrap column-gap-2" key={label}>
-                                    <dt>{label}</dt>
-                                    <dd className="mb-0 text-break">{value || "—"}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </li>
-                );
-            })}
-        </ul>
+        <div className="mt-3">
+            {groupEmployeesByCity(records).map(({ key, city, employees }) => (
+                <section className="mb-4" key={key}>
+                    <h2 className="h5 mb-0">{city || "City not set"}</h2>
+                    <hr className="mt-1 mb-3" />
+                    <ul className="directory-list list-unstyled mb-0">
+                        {employees.map((employee) => (
+                            <EmployeeCard key={employee.employeeId} employee={employee} />
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </div>
     );
 }
 

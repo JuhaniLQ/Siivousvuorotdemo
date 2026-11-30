@@ -1,8 +1,34 @@
 import { Fragment, useEffect, useState } from "react";
 import CleanerSelectionForm from "../../components/CleanerSelectionForm.jsx";
-import { assignmentKey, loadDirectory } from "./scheduleData.js";
+import CleanerWorkload from "./CleanerWorkload.jsx";
+import {
+    assignmentKey, dailyCustomerLimit, dailyMinutesLimit, formatMinutes,
+    loadDirectory, projectedWorkload, workloadByCleaner,
+} from "./scheduleData.js";
 
-function DayVisits({ date, visits, assignments, onSaveAssignment, loading, loadFailed, label }) {
+function ProjectedCleanerWorkload({ visit, workload, alreadyAssigned }) {
+    const { addedMinutes, addedCustomers, minutes, customers } = projectedWorkload(visit, workload, alreadyAssigned);
+    const overTime = minutes > dailyMinutesLimit;
+    const overCustomers = customers > dailyCustomerLimit;
+
+    return (
+        <span className="d-flex flex-wrap column-gap-3 small text-body-secondary">
+            {alreadyAssigned && <span>Already assigned</span>}
+            <span>
+                {!alreadyAssigned && `+${formatMinutes(addedMinutes)} → `}
+                <strong className={overTime ? "text-danger" : undefined}>{formatMinutes(minutes)} / {formatMinutes(dailyMinutesLimit)}</strong>
+                {overTime && <span className="visually-hidden">, over daily time limit</span>}
+            </span>
+            <span>
+                {!alreadyAssigned && `+${addedCustomers} customer → `}
+                <strong className={overCustomers ? "text-danger" : undefined}>{customers} / {dailyCustomerLimit} customers</strong>
+                {overCustomers && <span className="visually-hidden">, over daily customer limit</span>}
+            </span>
+        </span>
+    );
+}
+
+function DayVisits({ date, visits, assignments, onSaveAssignment, skippedAssignments, loading, loadFailed, label, showCleaners }) {
     const [employees, setEmployees] = useState(null);
     const [employeeLoadFailed, setEmployeeLoadFailed] = useState(false);
     const [expandedKey, setExpandedKey] = useState(null);
@@ -21,13 +47,18 @@ function DayVisits({ date, visits, assignments, onSaveAssignment, loading, loadF
     }, []);
 
     const cleanerNames = new Map((employees ?? []).map(({ employeeId, name }) => [employeeId, name]));
+    const workloads = workloadByCleaner(visits, date, assignments);
     return (
-        <section className="mt-4" aria-labelledby="day-visits-heading">
-            <h2 id="day-visits-heading" className="h4">Visits on {label}</h2>
+        <section className="mt-4" id="selected-day-details" aria-labelledby="day-visits-heading">
+            <h2 id="day-visits-heading" className="h4">{showCleaners ? "Cleaner workload on" : "Visits on"} {label}</h2>
             {loadFailed && <p className="text-danger" role="alert">Couldn’t load visits. Check that the backend is running.</p>}
             {!loadFailed && loading && <p role="status">Loading visits…</p>}
-            {!loading && !loadFailed && visits.length === 0 && <p>No visits scheduled.</p>}
-            {visits.length > 0 && (
+            {showCleaners && !loading && !loadFailed && (
+                <CleanerWorkload employees={employees} date={date} visits={visits} assignments={assignments}
+                    loadFailed={employeeLoadFailed} />
+            )}
+            {!showCleaners && !loading && !loadFailed && visits.length === 0 && <p>No visits scheduled.</p>}
+            {!showCleaners && visits.length > 0 && (
                 <div className="table-responsive">
                     <table className="table align-middle" aria-labelledby="day-visits-heading">
                         <thead>
@@ -40,7 +71,8 @@ function DayVisits({ date, visits, assignments, onSaveAssignment, loading, loadF
                             </tr>
                         </thead>
                         <tbody>
-                            {visits.map(({ customer, regular, extras }) => {
+                            {visits.map((visit) => {
+                                const { customer, regular, extras } = visit;
                                 const { customerId, name, streetAddress, postalCode, city, regularEmployeeId } = customer;
                                 const cleaner = regularEmployeeId == null ? "—"
                                     : cleanerNames.get(regularEmployeeId) ?? `#${regularEmployeeId}`;
@@ -73,11 +105,16 @@ function DayVisits({ date, visits, assignments, onSaveAssignment, loading, loadF
                                                 )}
                                                 {extras.map((visit) => (
                                                     <div key={visit.visitId}>
-                                                        Extra visit · {visit.startTime.slice(0, 5)} · {visit.durationMinutes} min
+                                                        Extra visit · {visit.durationMinutes} min
                                                     </div>
                                                 ))}
                                             </td>
-                                            <td>{assignedId === null ? "Needs a cleaner" : cleanerNames.get(assignedId) ?? `#${assignedId}`}</td>
+                                            <td>
+                                                {assignedId === null ? "Needs a cleaner" : cleanerNames.get(assignedId) ?? `#${assignedId}`}
+                                                {assignedId === null && skippedAssignments?.has(customerId) && (
+                                                    <div className="small">{skippedAssignments.get(customerId)}</div>
+                                                )}
+                                            </td>
                                         </tr>
                                         {expanded && (
                                             <tr id={editorId}>
@@ -89,6 +126,10 @@ function DayVisits({ date, visits, assignments, onSaveAssignment, loading, loadF
                                                         assignedId={assignedId}
                                                         suggestedId={regularEmployeeId}
                                                         emptyLabel="No cleaner assigned"
+                                                        renderDetails={({ employeeId }) => (
+                                                            <ProjectedCleanerWorkload visit={visit} workload={workloads.get(employeeId)}
+                                                                alreadyAssigned={employeeId === assignedId} />
+                                                        )}
                                                         onCancel={() => setExpandedKey(null)}
                                                         onSave={async (employeeId) => {
                                                             await onSaveAssignment(date, customerId, employeeId);

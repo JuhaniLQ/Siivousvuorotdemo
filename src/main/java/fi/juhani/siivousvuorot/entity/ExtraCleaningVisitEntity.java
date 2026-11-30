@@ -14,7 +14,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 @Entity
 @Table(name = "extra_cleaning_visits")
@@ -33,16 +32,15 @@ public class ExtraCleaningVisitEntity {
     private LocalDate visitDate;
 
     @Column(nullable = false)
-    private LocalTime startTime;
-
-    @Column(nullable = false)
     private int durationMinutes;
 
-    public ExtraCleaningVisitEntity(CustomerEntity customer, LocalDate visitDate, LocalTime startTime,
-                                    int durationMinutes) {
+    public ExtraCleaningVisitEntity(CustomerEntity customer, LocalDate visitDate, int durationMinutes) {
         this.customer = customer;
+        reschedule(visitDate, durationMinutes);
+    }
+
+    public void reschedule(LocalDate visitDate, int durationMinutes) {
         this.visitDate = visitDate;
-        this.startTime = startTime;
         this.durationMinutes = durationMinutes;
     }
 }

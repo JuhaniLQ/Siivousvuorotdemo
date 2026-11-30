@@ -3,7 +3,7 @@ import { useState } from "react";
 const cleanerOrder = new Intl.Collator("fi");
 const normalize = (value) => value?.trim().toLocaleLowerCase() ?? "";
 
-function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, suggestedId, emptyLabel, onSave, onCancel }) {
+function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, suggestedId, emptyLabel, onSave, onCancel, renderDetails }) {
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState(assignedId ?? suggestedId ?? null);
     const [saving, setSaving] = useState(false);
@@ -42,6 +42,7 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
                     {employee.name} · {employee.city || "City not set"}{" "}
                     <span className="text-body-secondary">#{employee.employeeId}</span>
                     {employee.employeeId === suggestedId && <span className="text-body-secondary"> · Regular cleaner</span>}
+                    {renderDetails?.(employee)}
                 </span>
             </label>
         );
@@ -52,11 +53,22 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
             {loadFailed && <p className="text-danger" role="alert">Couldn’t load cleaners.</p>}
             {!employees && !loadFailed && <p role="status">Loading cleaners…</p>}
             {employees && (
-                <fieldset disabled={saving}>
+                <>
                     <label htmlFor={searchId} className="form-label">Search cleaners</label>
                     <input id={searchId} type="search" className="form-control mb-2"
-                        placeholder="Name, city or ID" value={search}
+                        placeholder="Name, city or ID" value={search} disabled={saving}
                         onChange={(event) => setSearch(event.target.value)} />
+                </>
+            )}
+            <div className="d-flex gap-2 mb-2">
+                <button type="submit" className="btn btn-sm btn-dark"
+                    disabled={!employees || saving || selectedId === assignedId}>{saving ? "Saving…" : "Save"}</button>
+                <button type="button" className="btn btn-sm btn-outline-dark"
+                    disabled={saving} onClick={onCancel}>Cancel</button>
+            </div>
+            {error && <p className="text-danger mb-2" role="alert">{error}</p>}
+            {employees && (
+                <fieldset disabled={saving}>
                     <label className="d-flex align-items-baseline gap-2 py-1">
                         <input type="radio" name={radioGroup} checked={selectedId == null}
                             onChange={() => setSelectedId(null)} />
@@ -80,13 +92,6 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
                     </div>
                 </fieldset>
             )}
-            <div className="d-flex gap-2 mt-2">
-                <button type="submit" className="btn btn-sm btn-dark"
-                    disabled={!employees || saving || selectedId === assignedId}>{saving ? "Saving…" : "Save"}</button>
-                <button type="button" className="btn btn-sm btn-outline-dark"
-                    disabled={saving} onClick={onCancel}>Cancel</button>
-            </div>
-            {error && <p className="text-danger mt-2 mb-0" role="alert">{error}</p>}
         </form>
     );
 }

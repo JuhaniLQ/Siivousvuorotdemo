@@ -9,6 +9,7 @@ import fi.juhani.siivousvuorot.repository.CustomerRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeAbsenceRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeRepository;
 import fi.juhani.siivousvuorot.repository.ExtraCleaningVisitRepository;
+import fi.juhani.siivousvuorot.repository.VisitAssignmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,6 +40,7 @@ public class SchedulerDirectoryController {
     private final CustomerRepository customers;
     private final EmployeeAbsenceRepository employeeAbsences;
     private final ExtraCleaningVisitRepository extraVisits;
+    private final VisitAssignmentRepository assignments;
 
     @PostMapping(path = "/employees", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
@@ -138,23 +140,47 @@ public class SchedulerDirectoryController {
     @Transactional
     public CustomerResponse updateRegularCleaning(@PathVariable("customerId") Integer customerId,
                                                    @RequestBody RegularCleaning request) {
-        CustomerEntity customer = findCustomer(customerId);
+        CustomerEntity customer = lockCustomer(customerId);
         setRegularCleaning(customer, request);
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Helsinki"));
+        assignments.deleteAll(assignments.findAllByCustomerCustomerIdAndVisitDateGreaterThanEqual(customerId, today)
+                .stream().filter(assignment -> !hasVisitOn(customer, assignment.getVisitDate())).toList());
         return toCustomerResponse(customer);
     }
 
     @PostMapping(path = "/customers/{customerId}/extra-visits", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public ExtraVisitResponse createExtraVisit(@PathVariable("customerId") Integer customerId,
                                                 @RequestBody ExtraVisitRequest request) {
-        if (request.visitDate() == null || request.startTime() == null || request.durationMinutes() == null
-                || request.durationMinutes() <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Provide visitDate, startTime and a positive durationMinutes");
-        }
+        validateExtraVisit(request);
         ExtraCleaningVisitEntity visit = extraVisits.save(new ExtraCleaningVisitEntity(
-                findCustomer(customerId), request.visitDate(), request.startTime(), request.durationMinutes()));
+                lockCustomer(customerId), request.visitDate(), request.durationMinutes()));
         return toExtraVisitResponse(visit);
+    }
+
+    @PutMapping(path = "/customers/{customerId}/extra-visits/{visitId}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public ExtraVisitResponse updateExtraVisit(@PathVariable("customerId") Integer customerId,
+                                                @PathVariable("visitId") Integer visitId,
+                                                @RequestBody ExtraVisitRequest request) {
+        validateExtraVisit(request);
+        CustomerEntity customer = lockCustomer(customerId);
+        ExtraCleaningVisitEntity visit = findExtraVisit(customerId, visitId);
+        LocalDate originalDate = visit.getVisitDate();
+        visit.reschedule(request.visitDate(), request.durationMinutes());
+        if (!originalDate.equals(visit.getVisitDate())) removeAssignmentIfUnneeded(customer, originalDate);
+        return toExtraVisitResponse(visit);
+    }
+
+    @DeleteMapping("/customers/{customerId}/extra-visits/{visitId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void cancelExtraVisit(@PathVariable("customerId") Integer customerId, @PathVariable("visitId") Integer visitId) {
+        CustomerEntity customer = lockCustomer(customerId);
+        ExtraCleaningVisitEntity visit = findExtraVisit(customerId, visitId);
+        extraVisits.delete(visit);
+        removeAssignmentIfUnneeded(customer, visit.getVisitDate());
     }
 
     @DeleteMapping("/customers/{customerId}")
@@ -183,13 +209,40 @@ public class SchedulerDirectoryController {
     }
 
     private static ExtraVisitResponse toExtraVisitResponse(ExtraCleaningVisitEntity visit) {
-        return new ExtraVisitResponse(visit.getVisitId(), visit.getVisitDate(), visit.getStartTime(),
-                visit.getDurationMinutes());
+        return new ExtraVisitResponse(visit.getVisitId(), visit.getVisitDate(), visit.getDurationMinutes());
     }
 
     private CustomerEntity findCustomer(Integer customerId) {
         return customers.findById(customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
+    }
+
+    private CustomerEntity lockCustomer(Integer customerId) {
+        return customers.findByCustomerId(customerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
+    }
+
+    private ExtraCleaningVisitEntity findExtraVisit(Integer customerId, Integer visitId) {
+        return extraVisits.findByVisitIdAndCustomerCustomerId(visitId, customerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Extra visit not found"));
+    }
+
+    private boolean hasVisitOn(CustomerEntity customer, LocalDate date) {
+        return customer.hasRegularVisitOn(date) || extraVisits.existsByCustomerCustomerIdAndVisitDate(customer.getCustomerId(), date);
+    }
+
+    private void removeAssignmentIfUnneeded(CustomerEntity customer, LocalDate date) {
+        if (!hasVisitOn(customer, date)) {
+            assignments.findByCustomerCustomerIdAndVisitDate(customer.getCustomerId(), date).ifPresent(assignments::delete);
+        }
+    }
+
+    private static void validateExtraVisit(ExtraVisitRequest request) {
+        if (request.visitDate() == null || request.durationMinutes() == null
+                || request.durationMinutes() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Provide visitDate and a positive durationMinutes");
+        }
     }
 
     private EmployeeEntity resolveRegularEmployee(Integer employeeId) {
@@ -268,7 +321,7 @@ public class SchedulerDirectoryController {
 
     public record RegularCleanerRequest(Integer regularEmployeeId) {}
 
-    public record ExtraVisitRequest(LocalDate visitDate, LocalTime startTime, Integer durationMinutes) {}
+    public record ExtraVisitRequest(LocalDate visitDate, Integer durationMinutes) {}
 
-    public record ExtraVisitResponse(Integer visitId, LocalDate visitDate, LocalTime startTime, int durationMinutes) {}
+    public record ExtraVisitResponse(Integer visitId, LocalDate visitDate, int durationMinutes) {}
 }

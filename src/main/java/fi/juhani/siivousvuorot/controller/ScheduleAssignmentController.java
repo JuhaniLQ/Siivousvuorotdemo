@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @RestController
@@ -38,22 +37,34 @@ public class ScheduleAssignmentController {
     public List<AssignmentResponse> listAssignments() {
         return assignments.findAll().stream()
                 .map(assignment -> new AssignmentResponse(assignment.getVisitDate(),
-                        assignment.getCustomer().getCustomerId(), assignment.getEmployee().getEmployeeId()))
+                        assignment.getCustomer().getCustomerId(), assignment.getEmployee().getEmployeeId(), false))
                 .toList();
+    }
+
+    @DeleteMapping("/{date}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void resetAssignments(@PathVariable("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        assignments.clearDate(date);
     }
 
     @PutMapping("/{date}/{customerId}")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public AssignmentResponse assignCleaner(
             @PathVariable("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @PathVariable("customerId") Integer customerId, @RequestBody AssignmentRequest request) {
+            @PathVariable("customerId") Integer customerId,
+            @RequestParam(name = "onlyIfUnassigned", defaultValue = "false") boolean onlyIfUnassigned,
+            @RequestBody AssignmentRequest request) {
         CustomerEntity customer = customers.findByCustomerId(customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
         VisitAssignmentEntity current = assignments.findByCustomerCustomerIdAndVisitDate(customerId, date).orElse(null);
+        if (onlyIfUnassigned && current != null) {
+            return new AssignmentResponse(date, customerId, current.getEmployee().getEmployeeId(), true);
+        }
         Integer employeeId = request.employeeId();
         if (employeeId == null) {
             if (current != null) assignments.delete(current);
-            return new AssignmentResponse(date, customerId, null);
+            return new AssignmentResponse(date, customerId, null, false);
         }
 
         long requestedMinutes = visitMinutes(customer, date);
@@ -93,21 +104,13 @@ public class ScheduleAssignmentController {
         } else {
             current.setEmployee(employee);
         }
-        return new AssignmentResponse(date, customerId, employeeId);
+        return new AssignmentResponse(date, customerId, employeeId, false);
     }
 
     private static long visitMinutes(CustomerEntity customer, LocalDate date) {
         long minutes = customer.getExtraVisits().stream().filter(visit -> visit.getVisitDate().equals(date))
                 .mapToLong(ExtraCleaningVisitEntity::getDurationMinutes).sum();
-        LocalDate startsOn = customer.getRegularCleaningStartsOn();
-        Integer repeat = customer.getRepeatEveryWeeks();
-        if (startsOn != null && repeat != null && repeat > 0 && !Boolean.TRUE.equals(customer.getRegularCleaningPaused())) {
-            long elapsedDays = ChronoUnit.DAYS.between(startsOn, date);
-            if (elapsedDays >= 0 && elapsedDays % (7L * repeat) == 0) {
-                minutes += customer.regularCleaningDurationMinutes();
-            }
-        }
-        return minutes;
+        return customer.hasRegularVisitOn(date) ? minutes + customer.regularCleaningDurationMinutes() : minutes;
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -117,5 +120,5 @@ public class ScheduleAssignmentController {
 
     public record AssignmentRequest(Integer employeeId) {}
 
-    public record AssignmentResponse(LocalDate date, Integer customerId, Integer employeeId) {}
+    public record AssignmentResponse(LocalDate date, Integer customerId, Integer employeeId, boolean alreadyAssigned) {}
 }

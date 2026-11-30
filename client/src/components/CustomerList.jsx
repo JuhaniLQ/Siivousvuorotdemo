@@ -23,6 +23,12 @@ function regularStatus(regular, today) {
     return `${frequency} · ${startLabel} ${formatDate(regular.startsOn, today)}`;
 }
 
+function formatDuration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainder = minutes % 60;
+    return [hours ? `${hours} h` : "", remainder ? `${remainder} min` : ""].filter(Boolean).join(" ");
+}
+
 function CustomerList({ customers, onCustomerUpdated }) {
     const [search, setSearch] = useState("");
     const [selectedCities, setSelectedCities] = useState([]);
@@ -113,7 +119,14 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                                 </button>
                                             </th>
                                             <td>{city}</td>
-                                            <td>{regularStatus(customer.regularCleaning, today)}</td>
+                                            <td>
+                                                {regularStatus(customer.regularCleaning, today)}
+                                                {customer.regularCleaning?.durationMinutes > 0 && (
+                                                    <div className="text-body-secondary small">
+                                                        Estimated time {formatDuration(customer.regularCleaning.durationMinutes)}
+                                                    </div>
+                                                )}
+                                            </td>
                                             <td>{upcomingVisits.length ? formatDate(upcomingVisits[0].visitDate, today) : "—"}</td>
                                         </tr>
                                         <tr id={detailsId} hidden={!expanded}>
@@ -131,7 +144,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                                             <ul className="mb-0">
                                                                 {upcomingVisits.map((visit) => (
                                                                     <li key={visit.visitId}>
-                                                                        {formatDate(visit.visitDate, today)} at {visit.startTime.slice(0, 5)} · {visit.durationMinutes} min
+                                                                        {formatDate(visit.visitDate, today)} · {visit.durationMinutes} min
                                                                     </li>
                                                                 ))}
                                                             </ul>

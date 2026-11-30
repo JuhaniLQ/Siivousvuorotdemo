@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import DirectoryList from "./components/DirectoryList.jsx";
 import Menubar from "./components/menubar/menubar.jsx";
+import Appointments from "./pages/Appointments/Appointments.jsx";
 import ScheduleCalendar from "./pages/Schedule/ScheduleCalendar.jsx";
 import { schedulerTabs } from "./schedulerTabs.js";
 
@@ -22,6 +23,7 @@ const App = () => {
                                         <p className="text-body-secondary mb-0">{description}</p>
                                     </header>
                                     {path === "/schedule" && <ScheduleCalendar />}
+                                    {path === "/appointments" && <Appointments />}
                                     {directory && <DirectoryList key={directory} directory={directory} />}
                                 </>
                             }

@@ -9,6 +9,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-05",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -22,6 +23,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-13",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -35,6 +37,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-21",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -48,6 +51,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-05",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -61,6 +65,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-13",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -74,6 +79,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-07",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -87,6 +93,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-16",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -100,6 +107,7 @@
     "regularCleaning": {
       "startsOn": "2027-01-11",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -113,6 +121,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-05",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -126,6 +135,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-14",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -139,6 +149,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-23",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -152,6 +163,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-03",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -165,6 +177,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-19",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -178,6 +191,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-02",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -191,6 +205,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-15",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -204,6 +219,7 @@
     "regularCleaning": {
       "startsOn": "2027-01-07",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -217,6 +233,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-06",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -230,6 +247,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-15",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -243,6 +261,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-26",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -256,6 +275,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-04",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -269,6 +289,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-20",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -282,6 +303,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-03",
       "repeatEveryWeeks": 1,
+      "durationMinutes": 240,
       "paused": false
     }
   },
@@ -295,6 +317,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-14",
       "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
       "paused": false
     }
   },
@@ -308,6 +331,232 @@
     "regularCleaning": {
       "startsOn": "2027-01-12",
       "repeatEveryWeeks": 4,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Ahonen household",
+    "phone": "+358 00 000 0040",
+    "streetAddress": "Mallikuja 32 A 5",
+    "postalCode": "01300",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 102,
+    "regularCleaning": {
+      "startsOn": "2026-10-12",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Savolainen household",
+    "phone": "+358 00 000 0041",
+    "streetAddress": "Esimerkkitie 42 B 7",
+    "postalCode": "01600",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 103,
+    "regularCleaning": {
+      "startsOn": "2026-11-04",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Toivonen household",
+    "phone": "+358 00 000 0042",
+    "streetAddress": "Testikuja 21 C 4",
+    "postalCode": "01400",
+    "city": "Vantaa",
+    "cleaningInstructions": "Do not clean the storage room.",
+    "regularEmployeeId": 106,
+    "regularCleaning": {
+      "startsOn": "2026-11-17",
+      "repeatEveryWeeks": 4,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hiltunen household",
+    "phone": "+358 00 000 0043",
+    "streetAddress": "Mallipolku 28",
+    "postalCode": "01510",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 102,
+    "regularCleaning": {
+      "startsOn": "2026-12-08",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Vainio household",
+    "phone": "+358 00 000 0044",
+    "streetAddress": "Esimerkkikuja 36 A 11",
+    "postalCode": "01700",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 103,
+    "regularCleaning": {
+      "startsOn": "2027-01-13",
+      "repeatEveryWeeks": 4,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Koivisto household",
+    "phone": "+358 00 000 0045",
+    "streetAddress": "Mallikuja 34 B 8",
+    "postalCode": "02100",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 107,
+    "regularCleaning": {
+      "startsOn": "2026-10-19",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Manninen household",
+    "phone": "+358 00 000 0046",
+    "streetAddress": "Esimerkkitie 27 A 6",
+    "postalCode": "02230",
+    "city": "Espoo",
+    "cleaningInstructions": "Use fragrance-free products.",
+    "regularEmployeeId": 110,
+    "regularCleaning": {
+      "startsOn": "2026-11-06",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Anttila household",
+    "phone": "+358 00 000 0047",
+    "streetAddress": "Testikuja 16 D 22",
+    "postalCode": "02600",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 111,
+    "regularCleaning": {
+      "startsOn": "2026-11-24",
+      "repeatEveryWeeks": 4,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Laitinen household",
+    "phone": "+358 00 000 0048",
+    "streetAddress": "Mallipolku 31",
+    "postalCode": "02700",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 107,
+    "regularCleaning": {
+      "startsOn": "2026-12-10",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Peltola household",
+    "phone": "+358 00 000 0049",
+    "streetAddress": "Esimerkkikuja 29 C 15",
+    "postalCode": "02320",
+    "city": "Espoo",
+    "cleaningInstructions": "There is a dog in the apartment.",
+    "regularEmployeeId": 110,
+    "regularCleaning": {
+      "startsOn": "2027-01-08",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Salo household",
+    "phone": "+358 00 000 0050",
+    "streetAddress": "Mallikuja 38 A 17",
+    "postalCode": "00100",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 112,
+    "regularCleaning": {
+      "startsOn": "2026-10-20",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hirvonen household",
+    "phone": "+358 00 000 0051",
+    "streetAddress": "Esimerkkitie 33 B 12",
+    "postalCode": "00200",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 113,
+    "regularCleaning": {
+      "startsOn": "2026-11-09",
+      "repeatEveryWeeks": 4,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Räsänen household",
+    "phone": "+358 00 000 0052",
+    "streetAddress": "Testikuja 25 C 8",
+    "postalCode": "00500",
+    "city": "Helsinki",
+    "cleaningInstructions": "Do not move items on the bookshelves.",
+    "regularEmployeeId": 114,
+    "regularCleaning": {
+      "startsOn": "2026-11-18",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Mustonen household",
+    "phone": "+358 00 000 0053",
+    "streetAddress": "Mallipolku 23 A 19",
+    "postalCode": "00700",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 112,
+    "regularCleaning": {
+      "startsOn": "2026-12-11",
+      "repeatEveryWeeks": 4,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Turunen household",
+    "phone": "+358 00 000 0054",
+    "streetAddress": "Esimerkkikuja 41 B 6",
+    "postalCode": "00900",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 113,
+    "regularCleaning": {
+      "startsOn": "2027-01-14",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
       "paused": false
     }
   }

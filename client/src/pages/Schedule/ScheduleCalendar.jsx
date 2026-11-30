@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import DayVisits from "./DayVisits.jsx";
-import { assignmentKey, loadDirectory, visitsOnDate } from "./scheduleData.js";
+import { assignmentKey, formatMinutes, loadDirectory, summarizeVisits, visitsOnDate } from "./scheduleData.js";
 import "./ScheduleCalendar.css";
 
 const calendarLegend = [
@@ -54,11 +54,22 @@ function ScheduleCalendar() {
     const [date, setDate] = useState(() => new Date(`${todayKey}T00:00:00Z`));
     const [selectedKey, setSelectedKey] = useState(todayKey);
     const [view, setView] = useState("month");
+    const [showCleaners, setShowCleaners] = useState(false);
     const [customers, setCustomers] = useState(null);
     const [assignments, setAssignments] = useState(() => new Map());
     const [loadFailed, setLoadFailed] = useState(false);
+    const [assigningRegulars, setAssigningRegulars] = useState(false);
+    const [savingAssignments, setSavingAssignments] = useState(0);
+    const [resetting, setResetting] = useState(false);
+    const [resetResult, setResetResult] = useState(null);
+    const [regularAssignmentResult, setRegularAssignmentResult] = useState(null);
     const weeks = calendarWeeks(date, view);
     const periodLabel = view === "month" ? monthLabel.format(date) : weekLabel.formatRange(weeks[0][0], weeks[0][6]);
+    const selectedVisits = visitsOnDate(customers ?? [], selectedKey);
+    const unassignedVisits = selectedVisits.filter(({ customer }) => !assignments.has(assignmentKey(selectedKey, customer.customerId)));
+    const result = regularAssignmentResult?.date === selectedKey ? regularAssignmentResult : null;
+    const selectedDateLabel = dayLabel.format(new Date(`${selectedKey}T00:00:00Z`));
+    const hasAssignments = selectedVisits.some(({ customer }) => assignments.has(assignmentKey(selectedKey, customer.customerId)));
 
     useEffect(() => {
         const controller = new AbortController();
@@ -73,24 +84,76 @@ function ScheduleCalendar() {
         return () => controller.abort();
     }, []);
 
-    async function saveAssignment(day, customerId, employeeId) {
-        const response = await fetch(`/api/v1.0/schedule/assignments/${day}/${customerId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ employeeId }),
-        });
-        if (!response.ok) {
-            const problem = await response.json().catch(() => null);
-            throw new Error(problem?.detail ?? "Couldn’t save the assignment. Try again.");
+    async function saveAssignment(day, customerId, employeeId, onlyIfUnassigned = false) {
+        if (resetting) throw new Error("Wait for the assignment reset to finish.");
+        setSavingAssignments((count) => count + 1);
+        try {
+            const query = onlyIfUnassigned ? "?onlyIfUnassigned=true" : "";
+            const response = await fetch(`/api/v1.0/schedule/assignments/${day}/${customerId}${query}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ employeeId }),
+            });
+            if (!response.ok) {
+                const problem = await response.json().catch(() => null);
+                throw new Error(problem?.detail ?? "Couldn’t save the assignment. Try again.");
+            }
+            const saved = await response.json();
+            setAssignments((current) => {
+                const next = new Map(current);
+                const key = assignmentKey(saved.date, saved.customerId);
+                if (saved.employeeId == null) next.delete(key);
+                else next.set(key, saved.employeeId);
+                return next;
+            });
+            return saved;
+        } finally {
+            setSavingAssignments((count) => count - 1);
         }
-        const saved = await response.json();
-        setAssignments((current) => {
-            const next = new Map(current);
-            const key = assignmentKey(saved.date, saved.customerId);
-            if (saved.employeeId == null) next.delete(key);
-            else next.set(key, saved.employeeId);
-            return next;
-        });
+    }
+
+    async function assignRegularCleaners() {
+        if (assigningRegulars || resetting || unassignedVisits.length === 0) return;
+        setAssigningRegulars(true);
+        setRegularAssignmentResult(null);
+        setResetResult(null);
+
+        const skipped = new Map();
+        let assigned = 0;
+        for (const { customer } of unassignedVisits) {
+            const { customerId, regularEmployeeId } = customer;
+            if (regularEmployeeId == null) {
+                skipped.set(customerId, "No regular cleaner is set.");
+                continue;
+            }
+            try {
+                const saved = await saveAssignment(selectedKey, customerId, regularEmployeeId, true);
+                if (!saved.alreadyAssigned) assigned++;
+            } catch (failure) {
+                skipped.set(customerId, failure.message || "Couldn’t save the assignment.");
+            }
+        }
+        setRegularAssignmentResult({ date: selectedKey, assigned, skipped });
+        setAssigningRegulars(false);
+    }
+
+    async function resetAssignments() {
+        if (resetting || assigningRegulars || savingAssignments > 0 || !hasAssignments) return;
+        if (!window.confirm(`Clear all cleaner assignments for ${selectedDateLabel}?`)) return;
+
+        setResetting(true);
+        setResetResult(null);
+        try {
+            const response = await fetch(`/api/v1.0/schedule/assignments/${selectedKey}`, { method: "DELETE" });
+            if (!response.ok) throw new Error("Couldn’t reset the assignments.");
+            setAssignments((current) => new Map([...current].filter(([key]) => !key.startsWith(`${selectedKey}:`))));
+            setRegularAssignmentResult((current) => current?.date === selectedKey ? null : current);
+            setResetResult({ date: selectedKey, message: "Assignments cleared." });
+        } catch {
+            setResetResult({ date: selectedKey, message: "Couldn’t reset the assignments. Try again.", failed: true });
+        } finally {
+            setResetting(false);
+        }
     }
 
     return (
@@ -135,9 +198,13 @@ function ScheduleCalendar() {
                                     const today = key === todayKey;
                                     const outsideMonth = view === "month" && day.getUTCMonth() !== date.getUTCMonth();
                                     const visits = visitsOnDate(customers ?? [], key);
+                                    const { count, minutes } = summarizeVisits(visits);
+                                    const visitCount = `${count} ${count === 1 ? "visit" : "visits"}`;
+                                    const totalTime = formatMinutes(minutes);
                                     const allAssigned = visits.every(({ customer }) => assignments.has(assignmentKey(key, customer.customerId)));
-                                    const visitColor = visits.length === 0 ? "" : allAssigned ? "bg-success text-white" : "bg-danger text-white";
-                                    const visitLabel = visits.length === 0 ? "" : allAssigned ? ", all visits assigned" : ", visits need a cleaner";
+                                    const visitColor = count === 0 ? "" : allAssigned ? "bg-success text-white" : "bg-danger text-white";
+                                    const visitLabel = count === 0 ? ""
+                                        : `, ${visitCount}, ${totalTime}, ${allAssigned ? "all visits assigned" : "visits need a cleaner"}`;
                                     return (
                                         <td key={key} className={outsideMonth ? "bg-body-tertiary text-body-secondary" : undefined}>
                                             <button type="button" className={`schedule-day ${visitColor}`}
@@ -152,6 +219,12 @@ function ScheduleCalendar() {
                                                     className={`schedule-day-number ${today ? "bg-dark text-white rounded-circle" : ""}`}>
                                                     {day.getUTCDate()}
                                                 </time>
+                                                {count > 0 && (
+                                                    <span className="schedule-day-summary" aria-hidden="true">
+                                                        <span>{visitCount}</span>
+                                                        <span>{totalTime.replace(" h", "h").replace(" min", "m")}</span>
+                                                    </span>
+                                                )}
                                             </button>
                                         </td>
                                     );
@@ -160,23 +233,51 @@ function ScheduleCalendar() {
                         ))}
                     </tbody>
                 </table>
-                <ul className="list-unstyled d-grid gap-2 mb-0" aria-label="Calendar legend">
-                    {calendarLegend.map(([label, color]) => (
-                        <li key={label} className="d-flex align-items-center gap-2">
-                            <span className={"schedule-legend-swatch " + color} aria-hidden="true" />
-                            {label}
-                        </li>
-                    ))}
-                </ul>
+                <div>
+                    <ul className="list-unstyled d-grid gap-2 mb-3" aria-label="Calendar legend">
+                        {calendarLegend.map(([label, color]) => (
+                            <li key={label} className="d-flex align-items-center gap-2">
+                                <span className={"schedule-legend-swatch " + color} aria-hidden="true" />
+                                {label}
+                            </li>
+                        ))}
+                    </ul>
+                    <button type="button" className="btn btn-sm btn-dark"
+                        disabled={assigningRegulars || resetting || unassignedVisits.length === 0} onClick={assignRegularCleaners}>
+                        {assigningRegulars ? "Assigning…" : "Assign regular cleaners"}
+                    </button>
+                    <div className="mt-2">
+                        <button type="button" className="btn btn-sm btn-outline-dark" aria-controls="selected-day-details"
+                            onClick={() => setShowCleaners((current) => !current)}>
+                            {showCleaners ? "Show customers" : "Show cleaner workload"}
+                        </button>
+                    </div>
+                    <div className="mt-2">
+                        <button type="button" className="btn btn-sm btn-outline-danger"
+                            disabled={resetting || assigningRegulars || savingAssignments > 0 || !hasAssignments}
+                            onClick={resetAssignments}>{resetting ? "Resetting…" : "Reset assignments"}</button>
+                    </div>
+                    {resetResult?.date === selectedKey && (
+                        <p className={`small mt-2 mb-0 ${resetResult.failed ? "text-danger" : ""}`}
+                            role={resetResult.failed ? "alert" : "status"}>{resetResult.message}</p>
+                    )}
+                    {result && (
+                        <p className="small mt-2 mb-0" role="status">
+                            {result.assigned} assigned · {unassignedVisits.length} still need a cleaner
+                        </p>
+                    )}
+                </div>
             </div>
             <DayVisits
-                visits={visitsOnDate(customers ?? [], selectedKey)}
+                visits={selectedVisits}
+                showCleaners={showCleaners}
                 date={selectedKey}
                 assignments={assignments}
                 onSaveAssignment={saveAssignment}
+                skippedAssignments={result?.skipped}
                 loading={customers === null}
                 loadFailed={loadFailed}
-                label={dayLabel.format(new Date(`${selectedKey}T00:00:00Z`))}
+                label={selectedDateLabel}
             />
         </section>
     );
