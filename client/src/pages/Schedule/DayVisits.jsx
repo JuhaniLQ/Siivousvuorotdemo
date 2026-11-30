@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import { matchesCityFilter } from "../../cityFilters.js";
 import CleanerSelectionForm from "../../components/CleanerSelectionForm.jsx";
 import CleanerWorkload from "./CleanerWorkload.jsx";
 import {
@@ -28,7 +29,7 @@ function ProjectedCleanerWorkload({ visit, workload, alreadyAssigned }) {
     );
 }
 
-function DayVisits({ date, visits, assignments, onSaveAssignment, skippedAssignments, loading, loadFailed, label, showCleaners }) {
+function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, assignments, onSaveAssignment, skippedAssignments, loading, loadFailed, label, showCleaners }) {
     const [employees, setEmployees] = useState(null);
     const [employeeLoadFailed, setEmployeeLoadFailed] = useState(false);
     const [expandedKey, setExpandedKey] = useState(null);
@@ -47,17 +48,21 @@ function DayVisits({ date, visits, assignments, onSaveAssignment, skippedAssignm
     }, []);
 
     const cleanerNames = new Map((employees ?? []).map(({ employeeId, name }) => [employeeId, name]));
-    const workloads = workloadByCleaner(visits, date, assignments);
+    const workloads = workloadByCleaner(allVisits, date, assignments);
+    const citiesFiltered = selectedCities.length > 0;
     return (
         <section className="mt-4" id="selected-day-details" aria-labelledby="day-visits-heading">
             <h2 id="day-visits-heading" className="h4">{showCleaners ? "Cleaner workload on" : "Visits on"} {label}</h2>
             {loadFailed && <p className="text-danger" role="alert">Couldn’t load visits. Check that the backend is running.</p>}
             {!loadFailed && loading && <p role="status">Loading visits…</p>}
             {showCleaners && !loading && !loadFailed && (
-                <CleanerWorkload employees={employees} date={date} visits={visits} assignments={assignments}
-                    loadFailed={employeeLoadFailed} />
+                <CleanerWorkload employees={employees?.filter(({ city }) => matchesCityFilter(city, selectedCities)) ?? null}
+                    workloads={workloads} weeklyMinutes={weeklyMinutes}
+                    citiesFiltered={citiesFiltered} loadFailed={employeeLoadFailed} />
             )}
-            {!showCleaners && !loading && !loadFailed && visits.length === 0 && <p>No visits scheduled.</p>}
+            {!showCleaners && !loading && !loadFailed && visits.length === 0 && (
+                <p>{citiesFiltered ? "No visits match the selected cities." : "No visits scheduled."}</p>
+            )}
             {!showCleaners && visits.length > 0 && (
                 <div className="table-responsive">
                     <table className="table align-middle" aria-labelledby="day-visits-heading">

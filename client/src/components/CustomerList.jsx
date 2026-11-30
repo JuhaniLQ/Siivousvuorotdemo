@@ -1,7 +1,9 @@
 import { Fragment, useState } from "react";
+import { matchesCityFilter } from "../cityFilters.js";
+import CityFilters from "./CityFilters.jsx";
 import RegularCleanerPicker from "./RegularCleanerPicker.jsx";
 
-const filterCities = ["Vantaa", "Helsinki", "Espoo"];
+const customerOrder = new Intl.Collator("fi", { sensitivity: "base", numeric: true });
 
 const helsinkiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" });
 const shortDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
@@ -29,23 +31,42 @@ function formatDuration(minutes) {
     return [hours ? `${hours} h` : "", remainder ? `${remainder} min` : ""].filter(Boolean).join(" ");
 }
 
+function compareCustomers(a, b, sort) {
+    const { field, ascending } = sort;
+    const idOrder = a.customerId - b.customerId;
+    const order = field === "customerId" ? idOrder
+        : customerOrder.compare(a[field]?.trim() ?? "", b[field]?.trim() ?? "");
+    return order === 0 ? idOrder : ascending ? order : -order;
+}
+
 function CustomerList({ customers, onCustomerUpdated }) {
     const [search, setSearch] = useState("");
     const [selectedCities, setSelectedCities] = useState([]);
     const [expandedId, setExpandedId] = useState(null);
+    const [sort, setSort] = useState({ field: "customerId", ascending: true });
     const today = helsinkiDate.format(new Date());
     const searchTerms = search.toLocaleLowerCase().trim().split(/\s+/);
     const visibleCustomers = customers.filter(({ customerId, name, streetAddress, postalCode, city }) => {
-        const matchesCity = selectedCities.length === 0
-            || selectedCities.includes(city?.trim().toLocaleLowerCase());
         const text = [`#${customerId}`, name, streetAddress, postalCode, city].join(" ").toLocaleLowerCase();
-        return matchesCity && searchTerms.every((term) => text.includes(term));
-    });
+        return matchesCityFilter(city, selectedCities) && searchTerms.every((term) => text.includes(term));
+    }).sort((a, b) => compareCustomers(a, b, sort));
 
-    function toggleCity(city) {
-        setSelectedCities((current) => current.includes(city)
-            ? current.filter((selected) => selected !== city)
-            : [...current, city]);
+    function sortHeading(field, label, sortLabel) {
+        const active = sort.field === field;
+        const direction = sort.ascending ? "ascending" : "descending";
+        const icon = active ? (sort.ascending ? "arrow-up" : "arrow-down") : "arrow-down-up";
+
+        return (
+            <button type="button" className="btn btn-link p-0 text-body text-decoration-none fw-bold text-nowrap"
+                aria-pressed={active}
+                aria-label={active ? `Sort by ${sortLabel}, ${direction}` : `Sort by ${sortLabel}`}
+                onClick={() => setSort((current) => ({
+                    field,
+                    ascending: current.field !== field || !current.ascending,
+                }))}>
+                {label} <i className={`bi bi-${icon} ${active ? "" : "text-body-secondary"}`} aria-hidden="true" />
+            </button>
+        );
     }
 
     return (
@@ -59,23 +80,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
             />
-            <div className="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter by city">
-                {filterCities.map((city) => {
-                    const filter = city.toLocaleLowerCase();
-                    const selected = selectedCities.includes(filter);
-                    return (
-                        <button
-                            key={city}
-                            type="button"
-                            className={`btn btn-sm ${selected ? "btn-dark" : "btn-outline-dark"}`}
-                            aria-pressed={selected}
-                            onClick={() => toggleCity(filter)}
-                        >
-                            {city}
-                        </button>
-                    );
-                })}
-            </div>
+            <CityFilters selectedCities={selectedCities} onChange={setSelectedCities} />
             {visibleCustomers.length === 0 ? (
                 <p className="text-body-secondary" role="status">No customers match.</p>
             ) : (
@@ -83,8 +88,13 @@ function CustomerList({ customers, onCustomerUpdated }) {
                     <table className="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th scope="col">Customer</th>
-                                <th scope="col">Area</th>
+                                <th scope="col">
+                                    <div className="d-flex gap-2">
+                                        {sortHeading("customerId", "#Id", "customer ID")}
+                                        {sortHeading("name", "Customer", "customer name")}
+                                    </div>
+                                </th>
+                                <th scope="col">{sortHeading("city", "Area", "area")}</th>
                                 <th scope="col">Regular cleaning</th>
                                 <th scope="col">Next extra visit</th>
                             </tr>

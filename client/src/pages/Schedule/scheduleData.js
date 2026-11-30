@@ -40,6 +40,17 @@ export function workloadByCleaner(visits, date, assignments) {
     return workloads;
 }
 
+export function assignedMinutesByCleaner(customers, dates, assignments) {
+    const totals = new Map();
+    for (const date of dates) {
+        const workloads = workloadByCleaner(visitsOnDate(customers, date), date, assignments);
+        for (const [employeeId, { minutes }] of workloads) {
+            totals.set(employeeId, (totals.get(employeeId) ?? 0) + minutes);
+        }
+    }
+    return totals;
+}
+
 function visitMinutes({ customer, regular, extras }) {
     const regularMinutes = regular ? customer.regularCleaning.durationMinutes : 0;
     return regularMinutes + extras.reduce((total, visit) => total + visit.durationMinutes, 0);

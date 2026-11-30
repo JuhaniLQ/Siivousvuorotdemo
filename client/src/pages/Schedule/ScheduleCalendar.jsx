@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { matchesCityFilter } from "../../cityFilters.js";
+import CityFilters from "../../components/CityFilters.jsx";
 import DayVisits from "./DayVisits.jsx";
-import { assignmentKey, formatMinutes, loadDirectory, summarizeVisits, visitsOnDate } from "./scheduleData.js";
+import { assignedMinutesByCleaner, assignmentKey, formatMinutes, loadDirectory, summarizeVisits, visitsOnDate } from "./scheduleData.js";
 import "./ScheduleCalendar.css";
 
 const calendarLegend = [
@@ -70,6 +72,7 @@ function ScheduleCalendar() {
     const [selectedKey, setSelectedKey] = useState(todayKey);
     const [view, setView] = useState("month");
     const [showCleaners, setShowCleaners] = useState(false);
+    const [selectedCities, setSelectedCities] = useState([]);
     const [customers, setCustomers] = useState(null);
     const [assignments, setAssignments] = useState(() => new Map());
     const [loadFailed, setLoadFailed] = useState(false);
@@ -81,11 +84,17 @@ function ScheduleCalendar() {
     const weeks = calendarWeeks(date, view);
     const periodLabel = view === "month" ? monthLabel.format(date) : weekLabel.formatRange(weeks[0][0], weeks[0][6]);
     const selectedVisits = visitsOnDate(customers ?? [], selectedKey);
+    const visibleCustomers = customers === null ? null
+        : customers.filter(({ city }) => matchesCityFilter(city, selectedCities));
+    const visibleVisits = selectedVisits.filter(({ customer }) => matchesCityFilter(customer.city, selectedCities));
     const unassignedVisits = selectedVisits.filter(({ customer }) => !assignments.has(assignmentKey(selectedKey, customer.customerId)));
     const result = regularAssignmentResult?.date === selectedKey ? regularAssignmentResult : null;
     const selectedDate = new Date(`${selectedKey}T00:00:00Z`);
     const selectedDateLabel = dayLabel.format(selectedDate);
-    const weeklyCounts = weeklyVisitCounts(customers, selectedDate);
+    const weeklyCounts = weeklyVisitCounts(visibleCustomers, selectedDate);
+    const weeklyMinutes = showCleaners
+        ? assignedMinutesByCleaner(customers ?? [], weeklyCounts.map(({ date }) => date), assignments)
+        : null;
     const peakCount = Math.max(1, ...weeklyCounts.map(({ count }) => count ?? 0));
     const hasAssignments = selectedVisits.some(({ customer }) => assignments.has(assignmentKey(selectedKey, customer.customerId)));
 
@@ -181,6 +190,7 @@ function ScheduleCalendar() {
 
     return (
         <section className="mt-3" aria-labelledby="calendar-period">
+            <CityFilters selectedCities={selectedCities} onChange={setSelectedCities} />
             <div className="schedule-calendar-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <h2 id="calendar-period" className="h5 mb-0" aria-live="polite">{periodLabel}</h2>
                 <div className="d-flex flex-wrap gap-2">
@@ -217,7 +227,7 @@ function ScheduleCalendar() {
                                     const key = day.toISOString().slice(0, 10);
                                     const today = key === todayKey;
                                     const outsideMonth = view === "month" && day.getUTCMonth() !== date.getUTCMonth();
-                                    const visits = visitsOnDate(customers ?? [], key);
+                                    const visits = visitsOnDate(visibleCustomers ?? [], key);
                                     const { count, minutes } = summarizeVisits(visits);
                                     const visitCount = `${count} ${count === 1 ? "visit" : "visits"}`;
                                     const totalTime = formatMinutes(minutes);
@@ -306,7 +316,10 @@ function ScheduleCalendar() {
                 </figure>
             </div>
             <DayVisits
-                visits={selectedVisits}
+                visits={visibleVisits}
+                allVisits={selectedVisits}
+                weeklyMinutes={weeklyMinutes}
+                selectedCities={selectedCities}
                 showCleaners={showCleaners}
                 date={selectedKey}
                 assignments={assignments}
