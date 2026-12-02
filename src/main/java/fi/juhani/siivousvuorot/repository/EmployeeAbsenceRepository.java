@@ -17,6 +17,14 @@ public interface EmployeeAbsenceRepository extends JpaRepository<EmployeeAbsence
             Integer employeeId, LocalDate date);
 
     @Query("""
+            select absence from EmployeeAbsenceEntity absence
+            where absence.employee = :employee and absence.startDate <= :endDate and absence.endDate >= :startDate
+            order by absence.startDate, absence.absenceId
+            """)
+    List<EmployeeAbsenceEntity> findOverlapping(@Param("employee") EmployeeEntity employee,
+                                               @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+
+    @Query("""
             select count(absence) from EmployeeAbsenceEntity absence
             where absence.employee.employeeId = :employeeId
               and :date between absence.startDate and absence.endDate

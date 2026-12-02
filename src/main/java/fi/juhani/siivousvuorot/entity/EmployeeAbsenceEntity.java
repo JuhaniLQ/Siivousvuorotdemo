@@ -38,6 +38,10 @@ public class EmployeeAbsenceEntity {
 
     public EmployeeAbsenceEntity(EmployeeEntity employee, LocalDate startDate, LocalDate endDate, String reason) {
         this.employee = employee;
+        updateRange(startDate, endDate, reason);
+    }
+
+    public void updateRange(LocalDate startDate, LocalDate endDate, String reason) {
         this.startDate = startDate;
         this.endDate = endDate;
         this.reason = reason;

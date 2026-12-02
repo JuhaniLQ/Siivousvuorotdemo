@@ -104,13 +104,38 @@ public class SchedulerDirectoryController {
         }
         EmployeeEntity employee = employees.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
-        EmployeeAbsenceEntity absence = employeeAbsences.save(new EmployeeAbsenceEntity(
-                employee, startDate, endDate, optionalText("reason", request.reason())));
+        EmployeeAbsenceEntity absence = mergeAbsence(employee, startDate, endDate, optionalText("reason", request.reason()));
         LocalDate today = today();
-        if (!endDate.isBefore(today)) {
-            assignments.clearEmployeeAssignments(employee, startDate.isBefore(today) ? today : startDate, endDate);
+        if (!absence.getEndDate().isBefore(today)) {
+            LocalDate clearFrom = absence.getStartDate().isBefore(today) ? today : absence.getStartDate();
+            assignments.clearEmployeeAssignments(employee, clearFrom, absence.getEndDate());
         }
         return toAbsenceResponse(absence);
+    }
+
+    private EmployeeAbsenceEntity mergeAbsence(EmployeeEntity employee, LocalDate startDate, LocalDate endDate, String reason) {
+        List<EmployeeAbsenceEntity> overlapping;
+        LocalDate previousStart;
+        LocalDate previousEnd;
+        do {
+            previousStart = startDate;
+            previousEnd = endDate;
+            overlapping = employeeAbsences.findOverlapping(employee, startDate.minusDays(1), endDate.plusDays(1));
+            for (EmployeeAbsenceEntity existing : overlapping) {
+                if (existing.getStartDate().isBefore(startDate)) startDate = existing.getStartDate();
+                if (existing.getEndDate().isAfter(endDate)) endDate = existing.getEndDate();
+            }
+        } while (!previousStart.equals(startDate) || !previousEnd.equals(endDate));
+
+        if (overlapping.isEmpty()) {
+            return employeeAbsences.save(new EmployeeAbsenceEntity(employee, startDate, endDate, reason));
+        }
+        EmployeeAbsenceEntity retained = overlapping.getFirst();
+        String mergedReason = reason != null ? reason : overlapping.stream()
+                .map(EmployeeAbsenceEntity::getReason).filter(Objects::nonNull).findFirst().orElse(null);
+        retained.updateRange(startDate, endDate, mergedReason);
+        employeeAbsences.deleteAll(overlapping.subList(1, overlapping.size()));
+        return retained;
     }
 
     @GetMapping("/employees/{employeeId}/availability")
@@ -222,7 +247,23 @@ public class SchedulerDirectoryController {
     private static EmployeeResponse toEmployeeResponse(EmployeeEntity employee, List<AbsenceResponse> absences) {
         return new EmployeeResponse(employee.getEmployeeId(), employee.getName(),
                 employee.getPhone(), employee.getTransportMode(),
-                employee.getStreetAddress(), employee.getPostalCode(), employee.getCity(), absences);
+                employee.getStreetAddress(), employee.getPostalCode(), employee.getCity(), combinedAbsences(absences));
+    }
+
+    private static List<AbsenceResponse> combinedAbsences(List<AbsenceResponse> absences) {
+        List<AbsenceResponse> combined = new ArrayList<>();
+        for (AbsenceResponse next : absences) {
+            AbsenceResponse previous = combined.isEmpty() ? null : combined.getLast();
+            if (previous == null || next.startDate().isAfter(previous.endDate().plusDays(1))) {
+                combined.add(next);
+            } else {
+                LocalDate end = next.endDate().isAfter(previous.endDate()) ? next.endDate() : previous.endDate();
+                String reason = previous.reason() == null ? next.reason() : previous.reason();
+                combined.set(combined.size() - 1, new AbsenceResponse(
+                        previous.absenceId(), previous.employeeId(), previous.startDate(), end, reason));
+            }
+        }
+        return combined;
     }
 
     private static AbsenceResponse toAbsenceResponse(EmployeeAbsenceEntity absence) {

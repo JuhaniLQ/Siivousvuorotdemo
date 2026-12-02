@@ -4,7 +4,7 @@ import { scrollIntoViewIfNeeded } from "./scrollIntoViewIfNeeded.js";
 const cleanerOrder = new Intl.Collator("fi");
 const normalize = (value) => value?.trim().toLocaleLowerCase() ?? "";
 
-function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, suggestedId, emptyLabel, onSave, onCancel, renderDetails, assignedMinutes, scrollTarget }) {
+function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, suggestedId, emptyLabel, onSave, onCancel, renderDetails, assignedMinutes, scrollTarget, isAbsent }) {
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState(assignedId ?? suggestedId ?? null);
     const [saving, setSaving] = useState(false);
@@ -25,15 +25,18 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
         || cleanerOrder.compare(a.name, b.name) || a.employeeId - b.employeeId);
     const regularCleaner = matches.find(({ employeeId }) => employeeId === suggestedId);
     const alternatives = matches.filter(({ employeeId }) => employeeId !== suggestedId);
+    const available = alternatives.filter((employee) => !isAbsent?.(employee));
+    const absentAlternatives = alternatives.filter((employee) => isAbsent?.(employee));
     const customerCity = normalize(customer.city);
-    const sameCity = alternatives.filter((employee) => normalize(employee.city) === customerCity);
-    const otherCities = alternatives.filter((employee) => normalize(employee.city) !== customerCity);
+    const sameCity = available.filter((employee) => normalize(employee.city) === customerCity);
+    const otherCities = available.filter((employee) => normalize(employee.city) !== customerCity);
     const searchId = `cleaner-search-${customer.customerId}`;
     const radioGroup = `cleaner-${customer.customerId}`;
+    const selectedAbsent = employees?.some((employee) => employee.employeeId === selectedId && isAbsent?.(employee));
 
     async function save(event) {
         event.preventDefault();
-        if (saving || !employees || selectedId === assignedId) return;
+        if (saving || !employees || selectedId === assignedId || selectedAbsent) return;
         setSaving(true);
         setError("");
         try {
@@ -46,15 +49,16 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
     }
 
     function employeeOption(employee) {
+        const absent = Boolean(isAbsent?.(employee));
         return (
             <label className="d-flex align-items-baseline gap-2 py-1" key={employee.employeeId}>
-                <input type="radio" name={radioGroup} checked={selectedId === employee.employeeId}
+                <input type="radio" name={radioGroup} disabled={absent} checked={!absent && selectedId === employee.employeeId}
                     onChange={() => setSelectedId(employee.employeeId)} />
                 <span>
                     {employee.name} · {employee.city || "City not set"}{" "}
                     <span className="text-body-secondary">#{employee.employeeId}</span>
                     {employee.employeeId === suggestedId && <span className="text-body-secondary"> · Regular cleaner</span>}
-                    {renderDetails?.(employee)}
+                    {absent ? <span className="d-block small text-danger">Absent on this date</span> : renderDetails?.(employee)}
                 </span>
             </label>
         );
@@ -74,7 +78,7 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
             )}
             <div className="d-flex gap-2 mb-2">
                 <button type="submit" className="btn btn-sm btn-dark"
-                    disabled={!employees || saving || selectedId === assignedId}>{saving ? "Saving…" : "Save"}</button>
+                    disabled={!employees || saving || selectedId === assignedId || selectedAbsent}>{saving ? "Saving…" : "Save"}</button>
                 <button type="button" className="btn btn-sm btn-outline-dark"
                     disabled={saving} onClick={onCancel}>Cancel</button>
             </div>
@@ -100,6 +104,13 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
                                 <hr className="my-2" />
                                 <strong>Other cities</strong>
                                 {otherCities.map(employeeOption)}
+                            </div>
+                        )}
+                        {absentAlternatives.length > 0 && (
+                            <div>
+                                {(regularCleaner || available.length > 0) && <hr className="my-2" />}
+                                <strong>Absent</strong>
+                                {absentAlternatives.map(employeeOption)}
                             </div>
                         )}
                         {matches.length === 0 && <p className="mb-0 text-body-secondary">No cleaners match.</p>}

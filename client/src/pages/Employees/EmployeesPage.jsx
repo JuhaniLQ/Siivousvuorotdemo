@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useDirectoryRecords } from "../../api/useDirectoryRecords.js";
+import EmployeeAbsenceForm from "./EmployeeAbsenceForm.jsx";
 import "./EmployeeCards.css";
 
 const transportModes = {
@@ -9,6 +11,7 @@ const transportModes = {
 };
 
 const absenceDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+const businessDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Helsinki" });
 
 function formatAbsence({ startDate, endDate }) {
     const start = new Date(`${startDate}T00:00:00Z`);
@@ -28,7 +31,10 @@ function groupEmployeesByCity(records) {
         Number(!a.city) - Number(!b.city) || a.city.localeCompare(b.city, "fi"));
 }
 
-function EmployeeCard({ employee }) {
+function EmployeeCard({ employee, today, onAbsenceAdded }) {
+    const [formOpen, setFormOpen] = useState(false);
+    const [saved, setSaved] = useState(false);
+    const formId = `employee-absence-${employee.employeeId}`;
     const locality = [employee.postalCode, employee.city].filter(Boolean).join(" ");
     const address = [employee.streetAddress, locality].filter(Boolean).join(", ");
     const fields = [
@@ -39,35 +45,65 @@ function EmployeeCard({ employee }) {
     const absences = employee.absences ?? [];
 
     return (
-        <li className="employee-card border rounded p-3">
-            <h3 className="h5 d-flex align-items-baseline gap-2">
-                <span className="text-body-secondary">#{employee.employeeId}</span>
-                <span>{employee.name}</span>
-            </h3>
-            <dl className="mb-0">
-                {fields.map(([label, value]) => (
-                    <div className="d-flex flex-wrap column-gap-2" key={label}>
-                        <dt>{label}</dt>
-                        <dd className="mb-0 text-break">{value || "—"}</dd>
-                    </div>
-                ))}
-                <div className="d-flex flex-wrap column-gap-2">
-                    <dt>Future absences</dt>
-                    <dd className="mb-0">
-                        {absences.length > 0 ? (
-                            <ul className="list-unstyled mb-0">
-                                {absences.map((absence) => <li key={absence.absenceId}>{formatAbsence(absence)}</li>)}
-                            </ul>
-                        ) : "—"}
-                    </dd>
+        <li>
+            <div className="employee-card border rounded p-3">
+                <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                    <h3 className="h5 d-flex align-items-baseline gap-2">
+                        <span className="text-body-secondary">#{employee.employeeId}</span>
+                        <span>{employee.name}</span>
+                    </h3>
+                    <button type="button" className="btn btn-sm btn-outline-dark" aria-expanded={formOpen}
+                        aria-controls={formOpen ? formId : undefined} onClick={() => {
+                            setSaved(false);
+                            setFormOpen((current) => !current);
+                        }}>Add absence</button>
                 </div>
-            </dl>
+                <dl className="mb-0">
+                    {fields.map(([label, value]) => (
+                        <div className="d-flex flex-wrap column-gap-2" key={label}>
+                            <dt>{label}</dt>
+                            <dd className="mb-0 text-break">{value || "—"}</dd>
+                        </div>
+                    ))}
+                    <div className="d-flex flex-wrap column-gap-2">
+                        <dt>Future absences</dt>
+                        <dd className="mb-0">
+                            {absences.length > 0 ? (
+                                <ul className="list-unstyled mb-0">
+                                    {absences.map((absence) => <li key={absence.absenceId}>{formatAbsence(absence)}</li>)}
+                                </ul>
+                            ) : "—"}
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+            {formOpen && (
+                <EmployeeAbsenceForm id={formId} employeeId={employee.employeeId} today={today}
+                    onAdded={(absence) => {
+                        onAbsenceAdded(absence);
+                        setFormOpen(false);
+                        setSaved(true);
+                    }} onCancel={() => setFormOpen(false)} />
+            )}
+            {saved && <p className="small mt-2 mb-0" role="status">Absence added.</p>}
         </li>
     );
 }
 
 function EmployeesPage() {
-    const { records, failed } = useDirectoryRecords("employees");
+    const { records, setRecords, failed } = useDirectoryRecords("employees");
+    const today = businessDate.format(new Date());
+
+    function addToList(absence) {
+        if (absence.endDate < today) return;
+        setRecords((current) => current.map((employee) => employee.employeeId !== absence.employeeId ? employee : {
+            ...employee,
+            absences: [
+                ...(employee.absences ?? []).filter(({ startDate, endDate }) => endDate < absence.startDate || startDate > absence.endDate),
+                absence,
+            ].sort((a, b) => a.startDate.localeCompare(b.startDate) || a.absenceId - b.absenceId),
+        }));
+    }
 
     if (failed) {
         return <p className="mt-3 text-danger" role="alert">Couldn’t load employees. Check that the backend is running.</p>;
@@ -87,7 +123,7 @@ function EmployeesPage() {
                     <hr className="mt-1 mb-3" />
                     <ul className="employee-cards list-unstyled mb-0">
                         {employees.map((employee) => (
-                            <EmployeeCard key={employee.employeeId} employee={employee} />
+                            <EmployeeCard key={employee.employeeId} employee={employee} today={today} onAbsenceAdded={addToList} />
                         ))}
                     </ul>
                 </section>

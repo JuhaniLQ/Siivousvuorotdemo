@@ -5,7 +5,7 @@ import CleanerSelectionForm from "../../components/CleanerSelectionForm.jsx";
 import CleanerWorkload from "./CleanerWorkload.jsx";
 import {
     assignmentKey, dailyCustomerLimit, dailyMinutesLimit, formatMinutes,
-    projectedWorkload, workloadByCleaner,
+    isAbsentOn, projectedWorkload, workloadByCleaner,
 } from "./scheduleUtils.js";
 
 function ProjectedCleanerWorkload({ visit, workload, alreadyAssigned }) {
@@ -117,6 +117,7 @@ function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, ass
                                                         loadFailed={employeeLoadFailed}
                                                         assignedId={assignedId}
                                                         suggestedId={regularEmployeeId}
+                                                        isAbsent={(employee) => isAbsentOn(employee, date)}
                                                         assignedMinutes={(employeeId) => workloads.get(employeeId)?.minutes ?? 0}
                                                         emptyLabel="No cleaner assigned"
                                                         renderDetails={({ employeeId }) => (

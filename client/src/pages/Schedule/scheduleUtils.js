@@ -4,6 +4,10 @@ export const dailyMinutesLimit = 7 * 60;
 export const dailyCustomerLimit = 3;
 export const assignmentKey = (date, customerId) => `${date}:${customerId}`;
 
+export function isAbsentOn(employee, date) {
+    return (employee.absences ?? []).some(({ startDate, endDate }) => startDate <= date && date <= endDate);
+}
+
 export function formatMinutes(minutes) {
     const hours = Math.floor(minutes / 60);
     const remainder = minutes % 60;
