@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { apiUrl } from "../../api/apiUrl.js";
 import { nextDateForPlan } from "../Schedule/scheduleUtils.js";
 
 async function changeBooking(path, method, data) {
-    const response = await fetch(`/api/v1.0/customers/${path}`, {
+    const response = await fetch(apiUrl(`customers/${path}`), {
         method,
         headers: data ? { "Content-Type": "application/json" } : undefined,
         body: data ? JSON.stringify(data) : undefined,

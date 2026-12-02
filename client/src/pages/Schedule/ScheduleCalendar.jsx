@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiUrl } from "../../api/apiUrl.js";
 import { loadRecords } from "../../api/loadRecords.js";
 import { matchesCityFilter } from "../../cityFilters.js";
 import CityFilters from "../../components/CityFilters.jsx";
@@ -123,7 +124,7 @@ function ScheduleCalendar() {
         setSavingAssignments((count) => count + 1);
         try {
             const query = onlyIfUnassigned ? "?onlyIfUnassigned=true" : "";
-            const response = await fetch(`/api/v1.0/schedule/assignments/${day}/${customerId}${query}`, {
+            const response = await fetch(apiUrl(`schedule/assignments/${day}/${customerId}${query}`), {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ employeeId }),
@@ -178,7 +179,7 @@ function ScheduleCalendar() {
         setResetting(true);
         setResetResult(null);
         try {
-            const response = await fetch(`/api/v1.0/schedule/assignments/${selectedKey}`, { method: "DELETE" });
+            const response = await fetch(apiUrl(`schedule/assignments/${selectedKey}`), { method: "DELETE" });
             if (!response.ok) throw new Error("Couldn’t reset the assignments.");
             setAssignments((current) => new Map([...current].filter(([key]) => !key.startsWith(`${selectedKey}:`))));
             setRegularAssignmentResult((current) => current?.date === selectedKey ? null : current);
