@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { matchesCityFilter } from "../cityFilters.js";
-import { regularCleaningOn } from "../pages/Schedule/scheduleData.js";
+import { regularCleaningOn } from "../pages/Schedule/scheduleUtils.js";
 import CityFilters from "./CityFilters.jsx";
 import RegularCleanerPicker from "./RegularCleanerPicker.jsx";
 import { scrollIntoViewIfNeeded } from "./scrollIntoViewIfNeeded.js";

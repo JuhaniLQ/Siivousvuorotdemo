@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { nextDateForPlan } from "../Schedule/scheduleData.js";
+import { nextDateForPlan } from "../Schedule/scheduleUtils.js";
 
 async function changeBooking(path, method, data) {
     const response = await fetch(`/api/v1.0/customers/${path}`, {

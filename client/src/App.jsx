@@ -1,7 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import DirectoryList from "./components/DirectoryList.jsx";
-import Menubar from "./components/menubar/menubar.jsx";
+import Menubar from "./components/Menubar.jsx";
 import Appointments from "./pages/Appointments/Appointments.jsx";
+import CustomersPage from "./pages/Customers/CustomersPage.jsx";
+import EmployeesPage from "./pages/Employees/EmployeesPage.jsx";
 import ScheduleCalendar from "./pages/Schedule/ScheduleCalendar.jsx";
 import { schedulerTabs } from "./schedulerTabs.js";
 
@@ -12,7 +13,7 @@ const App = () => {
             <main className="container py-4">
                 <Routes>
                     <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                    {schedulerTabs.map(({ path, title, description, directory }) => (
+                    {schedulerTabs.map(({ path, title, description }) => (
                         <Route
                             key={path}
                             path={path}
@@ -24,7 +25,8 @@ const App = () => {
                                     </header>
                                     {path === "/schedule" && <ScheduleCalendar />}
                                     {path === "/appointments" && <Appointments />}
-                                    {directory && <DirectoryList key={directory} directory={directory} />}
+                                    {path === "/customers" && <CustomersPage />}
+                                    {path === "/employees" && <EmployeesPage />}
                                 </>
                             }
                         />

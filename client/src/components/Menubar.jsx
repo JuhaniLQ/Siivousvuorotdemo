@@ -1,6 +1,6 @@
 import './Menubar.css'
 import { NavLink } from 'react-router-dom'
-import { schedulerTabs } from '../../schedulerTabs.js'
+import { schedulerTabs } from '../schedulerTabs.js'
 
 
 const Menubar = () => {

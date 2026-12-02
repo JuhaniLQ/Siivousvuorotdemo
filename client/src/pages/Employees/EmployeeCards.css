@@ -1,10 +1,10 @@
-.directory-list {
+.employee-cards {
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, max(25rem, calc((100% - 3rem) / 4))), 1fr));
 }
 
-.directory-card {
+.employee-card {
     min-width: 25rem;
     height: 10.5rem;
     overflow: auto;

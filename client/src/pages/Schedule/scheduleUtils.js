@@ -107,10 +107,3 @@ export function projectedWorkload(visit, workload, alreadyAssigned) {
     };
 }
 
-export async function loadDirectory(directory, signal) {
-    const response = await fetch(`/api/v1.0/${directory}`, { signal });
-    if (!response.ok) throw new Error(`Could not load ${directory}`);
-    const records = await response.json();
-    if (!Array.isArray(records)) throw new Error(`Expected a list of ${directory}`);
-    return records;
-}

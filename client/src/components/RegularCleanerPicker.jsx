@@ -1,27 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useDirectoryRecords } from "../api/useDirectoryRecords.js";
 import CleanerSelectionForm from "./CleanerSelectionForm.jsx";
 
 function RegularCleanerPicker({ customer, onCustomerUpdated, scrollTarget }) {
-    const [employees, setEmployees] = useState(null);
-    const [loadFailed, setLoadFailed] = useState(false);
+    const { records: employees, failed: loadFailed } = useDirectoryRecords("employees");
     const [editing, setEditing] = useState(false);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        fetch("/api/v1.0/employees", { signal: controller.signal })
-            .then((response) => {
-                if (!response.ok) throw new Error("Could not load employees");
-                return response.json();
-            })
-            .then((data) => {
-                if (!Array.isArray(data)) throw new Error("Expected an employee list");
-                if (!controller.signal.aborted) setEmployees(data);
-            })
-            .catch(() => {
-                if (!controller.signal.aborted) setLoadFailed(true);
-            });
-        return () => controller.abort();
-    }, []);
 
     const assignedId = customer.regularEmployeeId ?? null;
     const assigned = employees?.find((employee) => employee.employeeId === assignedId);

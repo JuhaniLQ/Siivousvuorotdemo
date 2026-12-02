@@ -1,11 +1,12 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
+import { useDirectoryRecords } from "../../api/useDirectoryRecords.js";
 import { matchesCityFilter } from "../../cityFilters.js";
 import CleanerSelectionForm from "../../components/CleanerSelectionForm.jsx";
 import CleanerWorkload from "./CleanerWorkload.jsx";
 import {
     assignmentKey, dailyCustomerLimit, dailyMinutesLimit, formatMinutes,
-    loadDirectory, projectedWorkload, workloadByCleaner,
-} from "./scheduleData.js";
+    projectedWorkload, workloadByCleaner,
+} from "./scheduleUtils.js";
 
 function ProjectedCleanerWorkload({ visit, workload, alreadyAssigned }) {
     const { addedMinutes, addedCustomers, minutes, customers } = projectedWorkload(visit, workload, alreadyAssigned);
@@ -30,22 +31,8 @@ function ProjectedCleanerWorkload({ visit, workload, alreadyAssigned }) {
 }
 
 function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, assignments, onSaveAssignment, skippedAssignments, loading, loadFailed, label, showCleaners }) {
-    const [employees, setEmployees] = useState(null);
-    const [employeeLoadFailed, setEmployeeLoadFailed] = useState(false);
+    const { records: employees, failed: employeeLoadFailed } = useDirectoryRecords("employees");
     const [expandedKey, setExpandedKey] = useState(null);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        const { signal } = controller;
-
-        loadDirectory("employees", signal).then((records) => {
-            if (!signal.aborted) setEmployees(records);
-        }).catch(() => {
-            if (!signal.aborted) setEmployeeLoadFailed(true);
-        });
-
-        return () => controller.abort();
-    }, []);
 
     const cleanerNames = new Map((employees ?? []).map(({ employeeId, name }) => [employeeId, name]));
     const workloads = workloadByCleaner(allVisits, date, assignments);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { dailyCustomerLimit, dailyMinutesLimit, formatMinutes } from "./scheduleData.js";
+import { dailyCustomerLimit, dailyMinutesLimit, formatMinutes } from "./scheduleUtils.js";
 
 function compareWorkload(a, b, sort) {
     const byId = a.employeeId - b.employeeId;

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { loadDirectory, nextRegularVisit } from "../Schedule/scheduleData.js";
+import { useState } from "react";
+import { useDirectoryRecords } from "../../api/useDirectoryRecords.js";
+import { nextRegularVisit } from "../Schedule/scheduleUtils.js";
 import { ExtraBookings, RegularBookingForm } from "./BookingForms.jsx";
 
 const businessDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Helsinki" });
@@ -18,8 +19,7 @@ function nextVisit(customer, today) {
 }
 
 function Appointments() {
-    const [customers, setCustomers] = useState(null);
-    const [loadFailed, setLoadFailed] = useState(false);
+    const { records: customers, setRecords: setCustomers, failed: loadFailed } = useDirectoryRecords("customers");
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState(null);
     const today = businessDate.format(new Date());
@@ -29,16 +29,6 @@ function Appointments() {
         const text = `#${customerId} ${name} ${streetAddress} ${city}`.toLocaleLowerCase();
         return terms.every((term) => text.includes(term));
     });
-
-    useEffect(() => {
-        const controller = new AbortController();
-        loadDirectory("customers", controller.signal).then((records) => {
-            if (!controller.signal.aborted) setCustomers(records);
-        }).catch(() => {
-            if (!controller.signal.aborted) setLoadFailed(true);
-        });
-        return () => controller.abort();
-    }, []);
 
     function updateCustomer(customerId, update) {
         setCustomers((current) => current.map((customer) => customer.customerId === customerId ? update(customer) : customer));

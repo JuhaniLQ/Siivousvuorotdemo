@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { loadRecords } from "../../api/loadRecords.js";
 import { matchesCityFilter } from "../../cityFilters.js";
 import CityFilters from "../../components/CityFilters.jsx";
 import DayVisits from "./DayVisits.jsx";
-import { assignedMinutesByCleaner, assignmentKey, formatMinutes, loadDirectory, summarizeVisits, visitsOnDate } from "./scheduleData.js";
+import { assignedMinutesByCleaner, assignmentKey, formatMinutes, summarizeVisits, visitsOnDate } from "./scheduleUtils.js";
 import "./ScheduleCalendar.css";
 
 const calendarLegend = [
@@ -107,7 +108,7 @@ function ScheduleCalendar() {
     useEffect(() => {
         const controller = new AbortController();
         const { signal } = controller;
-        Promise.all([loadDirectory("customers", signal), loadDirectory("schedule/assignments", signal)]).then(([records, saved]) => {
+        Promise.all([loadRecords("customers", signal), loadRecords("schedule/assignments", signal)]).then(([records, saved]) => {
             if (signal.aborted) return;
             setCustomers(records);
             setAssignments(new Map(saved.map(({ date, customerId, employeeId }) => [assignmentKey(date, customerId), employeeId])));
