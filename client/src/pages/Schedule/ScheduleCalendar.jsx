@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiUrl } from "../../api/apiUrl.js";
+import { apiFetch, subscribeToDemoChanges } from "../../api/apiUrl.js";
 import { loadRecords } from "../../api/loadRecords.js";
 import { matchesCityFilter } from "../../cityFilters.js";
 import CityFilters from "../../components/CityFilters.jsx";
@@ -109,14 +109,22 @@ function ScheduleCalendar() {
     useEffect(() => {
         const controller = new AbortController();
         const { signal } = controller;
-        Promise.all([loadRecords("customers", signal), loadRecords("schedule/assignments", signal)]).then(([records, saved]) => {
-            if (signal.aborted) return;
-            setCustomers(records);
-            setAssignments(new Map(saved.map(({ date, customerId, employeeId }) => [assignmentKey(date, customerId), employeeId])));
-        }).catch(() => {
-            if (!signal.aborted) setLoadFailed(true);
-        });
-        return () => controller.abort();
+        function refresh() {
+            Promise.all([loadRecords("customers", signal), loadRecords("schedule/assignments", signal)]).then(([records, saved]) => {
+                if (signal.aborted) return;
+                setCustomers(records);
+                setAssignments(new Map(saved.map(({ date, customerId, employeeId }) => [assignmentKey(date, customerId), employeeId])));
+                setLoadFailed(false);
+            }).catch(() => {
+                if (!signal.aborted) setLoadFailed(true);
+            });
+        }
+        const unsubscribe = subscribeToDemoChanges(refresh);
+        refresh();
+        return () => {
+            unsubscribe?.();
+            controller.abort();
+        };
     }, []);
 
     async function saveAssignment(day, customerId, employeeId, onlyIfUnassigned = false) {
@@ -124,7 +132,7 @@ function ScheduleCalendar() {
         setSavingAssignments((count) => count + 1);
         try {
             const query = onlyIfUnassigned ? "?onlyIfUnassigned=true" : "";
-            const response = await fetch(apiUrl(`schedule/assignments/${day}/${customerId}${query}`), {
+            const response = await apiFetch(`schedule/assignments/${day}/${customerId}${query}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ employeeId }),
@@ -179,7 +187,7 @@ function ScheduleCalendar() {
         setResetting(true);
         setResetResult(null);
         try {
-            const response = await fetch(apiUrl(`schedule/assignments/${selectedKey}`), { method: "DELETE" });
+            const response = await apiFetch(`schedule/assignments/${selectedKey}`, { method: "DELETE" });
             if (!response.ok) throw new Error("Couldn’t reset the assignments.");
             setAssignments((current) => new Map([...current].filter(([key]) => !key.startsWith(`${selectedKey}:`))));
             setRegularAssignmentResult((current) => current?.date === selectedKey ? null : current);
@@ -192,7 +200,7 @@ function ScheduleCalendar() {
     }
 
     return (
-        <section className="mt-3" aria-labelledby="calendar-period">
+        <section className="schedule-page mt-3" aria-labelledby="calendar-period">
             <CityFilters selectedCities={selectedCities} onChange={setSelectedCities} />
             <div className="schedule-calendar-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <h2 id="calendar-period" className="h5 mb-0" aria-live="polite">{periodLabel}</h2>

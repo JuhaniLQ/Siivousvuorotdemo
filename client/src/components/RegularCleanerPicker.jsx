@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiUrl } from "../api/apiUrl.js";
+import { apiFetch } from "../api/apiUrl.js";
 import CleanerSelectionForm from "./CleanerSelectionForm.jsx";
 
 function RegularCleanerPicker({ customer, employees, loadFailed, onCustomerUpdated, scrollTarget }) {
@@ -10,7 +10,7 @@ function RegularCleanerPicker({ customer, employees, loadFailed, onCustomerUpdat
     const assignedLabel = assigned?.name ?? (assignedId == null ? "No regular cleaner" : "#" + assignedId);
 
     async function saveCleaner(employeeId) {
-        const response = await fetch(apiUrl(`customers/${customer.customerId}/regular-cleaner`), {
+        const response = await apiFetch(`customers/${customer.customerId}/regular-cleaner`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ regularEmployeeId: employeeId }),

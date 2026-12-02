@@ -31,14 +31,15 @@ function ProjectedCleanerWorkload({ visit, workload, alreadyAssigned }) {
 }
 
 function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, assignments, onSaveAssignment, skippedAssignments, loading, loadFailed, label, showCleaners }) {
-    const { records: employees, failed: employeeLoadFailed } = useDirectoryRecords("employees");
+    const { records: employeeRecords, failed: employeeLoadFailed } = useDirectoryRecords("employees");
+    const employees = employeeRecords?.filter(({ unavailable }) => !unavailable) ?? null;
     const [expandedKey, setExpandedKey] = useState(null);
 
     const cleanerNames = new Map((employees ?? []).map(({ employeeId, name }) => [employeeId, name]));
     const workloads = workloadByCleaner(allVisits, date, assignments);
     const citiesFiltered = selectedCities.length > 0;
     return (
-        <section className="mt-4" id="selected-day-details" aria-labelledby="day-visits-heading">
+        <section className="schedule-day-details mt-4" id="selected-day-details" aria-labelledby="day-visits-heading">
             <h2 id="day-visits-heading" className="h4">{showCleaners ? "Cleaner workload on" : "Visits on"} {label}</h2>
             {loadFailed && <p className="text-danger" role="alert">Couldn’t load visits. Check that the backend is running.</p>}
             {!loadFailed && loading && <p role="status">Loading visits…</p>}
@@ -52,7 +53,7 @@ function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, ass
                 <p>{citiesFiltered ? "No visits match the selected cities." : "No visits scheduled."}</p>
             )}
             {!showCleaners && visits.length > 0 && (
-                <div className="table-responsive">
+                <div className="schedule-list table-responsive" tabIndex={0} role="region" aria-labelledby="day-visits-heading">
                     <table className="table align-middle" aria-labelledby="day-visits-heading">
                         <thead>
                             <tr>

@@ -41,7 +41,7 @@ function CleanerWorkload({ employees, date, workloads, weeklyMinutes, citiesFilt
     }
 
     return (
-        <div className="table-responsive">
+        <div className="schedule-list table-responsive" tabIndex={0} role="region" aria-labelledby="day-visits-heading">
             <table className="table align-middle" aria-labelledby="day-visits-heading">
                 <thead>
                     <tr>

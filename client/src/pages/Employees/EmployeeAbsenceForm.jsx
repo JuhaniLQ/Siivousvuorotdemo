@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { apiUrl } from "../../api/apiUrl.js";
+import { apiFetch } from "../../api/apiUrl.js";
 import { scrollIntoViewIfNeeded } from "../../components/scrollIntoViewIfNeeded.js";
 
 function EmployeeAbsenceForm({ id, employeeId, today, onAdded, onCancel }) {
@@ -19,7 +19,7 @@ function EmployeeAbsenceForm({ id, employeeId, today, onAdded, onCancel }) {
         setSaving(true);
         setError("");
         try {
-            const response = await fetch(apiUrl(`employees/${employeeId}/absences`), {
+            const response = await apiFetch(`employees/${employeeId}/absences`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ startDate, endDate, reason: fields.get("reason").trim() || null }),

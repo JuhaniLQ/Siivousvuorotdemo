@@ -54,11 +54,15 @@ function EmployeeCard({ employee, today, onAbsenceAdded }) {
                         <span className="text-body-secondary">#{employee.employeeId}</span>
                         <span>{employee.name}</span>
                     </h3>
-                    <button type="button" className="btn btn-sm btn-outline-dark" aria-expanded={formOpen}
-                        aria-controls={formOpen ? formId : undefined} onClick={() => {
-                            setSaved(false);
-                            setFormOpen((current) => !current);
-                        }}>Add absence</button>
+                    {employee.unavailable ? (
+                        <span className="badge text-bg-secondary">Unavailable</span>
+                    ) : (
+                        <button type="button" className="btn btn-sm btn-outline-dark" aria-expanded={formOpen}
+                            aria-controls={formOpen ? formId : undefined} onClick={() => {
+                                setSaved(false);
+                                setFormOpen((current) => !current);
+                            }}>Add absence</button>
+                    )}
                 </div>
                 <dl className="mb-0">
                     {fields.map(([label, value]) => (
@@ -72,7 +76,7 @@ function EmployeeCard({ employee, today, onAbsenceAdded }) {
                         <dd className="mb-0">
                             {absences.length > 0 ? (
                                 <ul className="list-unstyled mb-0">
-                                    {absences.map((absence) => <li key={absence.absenceId}>{formatAbsence(absence)}</li>)}
+                                    {absences.map((absence) => <li key={absence.absenceId}>{formatAbsence(absence)}{absence.reason && ` (${absence.reason})`}</li>)}
                                 </ul>
                             ) : "—"}
                         </dd>

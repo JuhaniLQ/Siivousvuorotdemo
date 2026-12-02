@@ -1,11 +1,12 @@
 .employee-cards {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(25rem, calc((100% - 3rem) / 4))), 1fr));
+    --employee-card-width: 24rem;
+    max-width: calc(3 * var(--employee-card-width) + 2rem);
+    grid-template-columns: repeat(auto-fill, min(100%, var(--employee-card-width)));
 }
 
 .employee-card {
-    min-width: 25rem;
     height: 12rem;
     overflow: auto;
     overflow-wrap: anywhere;

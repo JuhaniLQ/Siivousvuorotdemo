@@ -5,7 +5,10 @@
     "transportMode": "CAR",
     "streetAddress": "Mallikuja 8",
     "postalCode": "01300",
-    "city": "Vantaa"
+    "city": "Vantaa",
+    "employeeId": 101,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Laura Virtanen",
@@ -13,7 +16,10 @@
     "transportMode": "CAR",
     "streetAddress": "Esimerkkitie 12 A 4",
     "postalCode": "01600",
-    "city": "Vantaa"
+    "city": "Vantaa",
+    "employeeId": 102,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Mikko Lehtinen",
@@ -21,7 +27,10 @@
     "transportMode": "CAR",
     "streetAddress": "Testikuja 5 B 8",
     "postalCode": "01400",
-    "city": "Vantaa"
+    "city": "Vantaa",
+    "employeeId": 103,
+    "unavailable": true,
+    "absences": []
   },
   {
     "name": "Emma Koskela",
@@ -29,7 +38,10 @@
     "transportMode": "CAR",
     "streetAddress": "Mallipolku 16",
     "postalCode": "01510",
-    "city": "Vantaa"
+    "city": "Vantaa",
+    "employeeId": 104,
+    "unavailable": true,
+    "absences": []
   },
   {
     "name": "Sofia Niemelä",
@@ -37,7 +49,10 @@
     "transportMode": "CAR",
     "streetAddress": "Esimerkkikuja 3 C 12",
     "postalCode": "01700",
-    "city": "Vantaa"
+    "city": "Vantaa",
+    "employeeId": 105,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Anna Salonen",
@@ -45,7 +60,10 @@
     "transportMode": "CAR",
     "streetAddress": "Mallikuja 14 A 6",
     "postalCode": "02100",
-    "city": "Espoo"
+    "city": "Espoo",
+    "employeeId": 106,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Maria Korpela",
@@ -53,7 +71,10 @@
     "transportMode": "CAR",
     "streetAddress": "Esimerkkitie 22",
     "postalCode": "02230",
-    "city": "Espoo"
+    "city": "Espoo",
+    "employeeId": 107,
+    "unavailable": true,
+    "absences": []
   },
   {
     "name": "Elias Lahtinen",
@@ -61,7 +82,10 @@
     "transportMode": "CAR",
     "streetAddress": "Testikuja 9 B 15",
     "postalCode": "02600",
-    "city": "Espoo"
+    "city": "Espoo",
+    "employeeId": 108,
+    "unavailable": true,
+    "absences": []
   },
   {
     "name": "Julia Rautio",
@@ -69,7 +93,10 @@
     "transportMode": "CAR",
     "streetAddress": "Mallipolku 7",
     "postalCode": "02700",
-    "city": "Espoo"
+    "city": "Espoo",
+    "employeeId": 109,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Sara Heikkilä",
@@ -77,7 +104,10 @@
     "transportMode": "CAR",
     "streetAddress": "Esimerkkikuja 18 D 21",
     "postalCode": "02320",
-    "city": "Espoo"
+    "city": "Espoo",
+    "employeeId": 110,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Ella Miettinen",
@@ -85,7 +115,10 @@
     "transportMode": "CAR",
     "streetAddress": "Mallikuja 6 A 11",
     "postalCode": "00100",
-    "city": "Helsinki"
+    "city": "Helsinki",
+    "employeeId": 111,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Noora Karjalainen",
@@ -93,7 +126,10 @@
     "transportMode": "CAR",
     "streetAddress": "Esimerkkitie 19 B 7",
     "postalCode": "00200",
-    "city": "Helsinki"
+    "city": "Helsinki",
+    "employeeId": 112,
+    "unavailable": false,
+    "absences": []
   },
   {
     "name": "Antti Jokinen",
@@ -101,7 +137,18 @@
     "transportMode": "CAR",
     "streetAddress": "Testikuja 13 C 24",
     "postalCode": "00500",
-    "city": "Helsinki"
+    "city": "Helsinki",
+    "employeeId": 113,
+    "unavailable": false,
+    "absences": [
+      {
+        "absenceId": 1,
+        "employeeId": 113,
+        "startDate": "2027-02-22",
+        "endDate": "2027-02-26",
+        "reason": "Holiday"
+      }
+    ]
   },
   {
     "name": "Emilia Peltonen",
@@ -109,7 +156,10 @@
     "transportMode": "CAR",
     "streetAddress": "Mallipolku 4 A 2",
     "postalCode": "00700",
-    "city": "Helsinki"
+    "city": "Helsinki",
+    "employeeId": 114,
+    "unavailable": true,
+    "absences": []
   },
   {
     "name": "Veera Mattila",
@@ -117,6 +167,9 @@
     "transportMode": "CAR",
     "streetAddress": "Esimerkkikuja 25 B 16",
     "postalCode": "00900",
-    "city": "Helsinki"
+    "city": "Helsinki",
+    "employeeId": 115,
+    "unavailable": true,
+    "absences": []
   }
 ]

@@ -1,3 +1,46 @@
+#root:has(.schedule-page) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+
+#root:has(.schedule-page) > nav,
+main:has(> .schedule-page) > header,
+.schedule-page > :not(.schedule-day-details),
+.schedule-day-details > :not(.schedule-list) {
+    flex-shrink: 0;
+}
+
+main:has(> .schedule-page),
+.schedule-page,
+.schedule-day-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.schedule-list {
+    flex: 1;
+    min-height: 10rem;
+    overflow: auto;
+}
+
+.schedule-list .table {
+    margin-bottom: 0;
+}
+
+.schedule-list thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.schedule-list thead th {
+    background-color: var(--bs-body-bg);
+    box-shadow: inset 0 -1px var(--bs-border-color);
+}
+
 .schedule-calendar-toolbar,
 .schedule-calendar {
     max-width: 32rem;
