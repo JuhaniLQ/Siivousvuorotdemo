@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadDirectory } from "../Schedule/scheduleData.js";
+import { loadDirectory, nextRegularVisit } from "../Schedule/scheduleData.js";
 import { ExtraBookings, RegularBookingForm } from "./BookingForms.jsx";
 
 const businessDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Helsinki" });
@@ -10,15 +10,7 @@ function formatDate(date) {
 }
 
 function nextVisit(customer, today) {
-    const regular = customer.regularCleaning;
-    let next = null;
-    if (regular && !regular.paused) {
-        const start = Date.parse(`${regular.startsOn}T00:00:00Z`);
-        const target = Date.parse(`${today}T00:00:00Z`);
-        const interval = regular.repeatEveryWeeks * 7 * 24 * 60 * 60 * 1000;
-        const cycles = Math.max(0, Math.ceil((target - start) / interval));
-        next = new Date(start + cycles * interval).toISOString().slice(0, 10);
-    }
+    let next = nextRegularVisit(customer, today);
     for (const { visitDate } of customer.extraVisits ?? []) {
         if (visitDate >= today && (next === null || visitDate < next)) next = visitDate;
     }

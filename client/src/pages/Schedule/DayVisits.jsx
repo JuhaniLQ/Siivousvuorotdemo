@@ -77,11 +77,11 @@ function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, ass
                         </thead>
                         <tbody>
                             {visits.map((visit) => {
-                                const { customer, regular, extras } = visit;
+                                const { customer, regular, regularPlan, extras } = visit;
                                 const { customerId, name, streetAddress, postalCode, city, regularEmployeeId } = customer;
                                 const cleaner = regularEmployeeId == null ? "—"
                                     : cleanerNames.get(regularEmployeeId) ?? `#${regularEmployeeId}`;
-                                const interval = customer.regularCleaning?.repeatEveryWeeks;
+                                const interval = regularPlan?.repeatEveryWeeks;
                                 const key = assignmentKey(date, customerId);
                                 const assignedId = assignments.get(key) ?? null;
                                 const expanded = expandedKey === key;
@@ -105,7 +105,7 @@ function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, ass
                                                 {regular && (
                                                     <div>
                                                         {interval === 1 ? "Every week" : `Every ${interval} weeks`}
-                                                        {" · "}{customer.regularCleaning.durationMinutes} min
+                                                        {" · "}{regularPlan.durationMinutes} min
                                                     </div>
                                                 )}
                                                 {extras.map((visit) => (

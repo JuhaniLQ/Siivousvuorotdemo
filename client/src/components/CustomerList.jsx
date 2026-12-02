@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { matchesCityFilter } from "../cityFilters.js";
+import { regularCleaningOn } from "../pages/Schedule/scheduleData.js";
 import CityFilters from "./CityFilters.jsx";
 import RegularCleanerPicker from "./RegularCleanerPicker.jsx";
 import { scrollIntoViewIfNeeded } from "./scrollIntoViewIfNeeded.js";
@@ -110,6 +111,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                         <tbody>
                             {visibleCustomers.map((customer) => {
                                 const { customerId, name, phone, streetAddress, postalCode, city } = customer;
+                                const regularCleaning = regularCleaningOn(customer, today) ?? customer.regularCleaning;
                                 const expanded = expandedId === customerId;
                                 const detailsId = `customer-details-${customerId}`;
                                 const upcomingVisits = (customer.extraVisits ?? [])
@@ -139,10 +141,10 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                             </th>
                                             <td>{city}</td>
                                             <td>
-                                                {regularStatus(customer.regularCleaning, today)}
-                                                {customer.regularCleaning?.durationMinutes > 0 && (
+                                                {regularStatus(regularCleaning, today)}
+                                                {regularCleaning?.durationMinutes > 0 && (
                                                     <div className="text-body-secondary small">
-                                                        Estimated time {formatDuration(customer.regularCleaning.durationMinutes)}
+                                                        Estimated time {formatDuration(regularCleaning.durationMinutes)}
                                                     </div>
                                                 )}
                                             </td>

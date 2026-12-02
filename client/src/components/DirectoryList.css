@@ -1,12 +1,12 @@
 .directory-list {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(14rem, calc((100% - 3rem) / 4))), 1fr));
-    place-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(25rem, calc((100% - 3rem) / 4))), 1fr));
 }
 
 .directory-card {
-    width: fit-content;
-    max-width: 100%;
+    min-width: 25rem;
+    height: 10.5rem;
+    overflow: auto;
     overflow-wrap: anywhere;
 }

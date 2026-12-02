@@ -3,6 +3,7 @@ package fi.juhani.siivousvuorot.controller;
 import fi.juhani.siivousvuorot.entity.CustomerEntity;
 import fi.juhani.siivousvuorot.entity.EmployeeEntity;
 import fi.juhani.siivousvuorot.entity.ExtraCleaningVisitEntity;
+import fi.juhani.siivousvuorot.entity.RegularCleaningPlan;
 import fi.juhani.siivousvuorot.entity.VisitAssignmentEntity;
 import fi.juhani.siivousvuorot.repository.CustomerRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeAbsenceRepository;
@@ -110,7 +111,8 @@ public class ScheduleAssignmentController {
     private static long visitMinutes(CustomerEntity customer, LocalDate date) {
         long minutes = customer.getExtraVisits().stream().filter(visit -> visit.getVisitDate().equals(date))
                 .mapToLong(ExtraCleaningVisitEntity::getDurationMinutes).sum();
-        return customer.hasRegularVisitOn(date) ? minutes + customer.regularCleaningDurationMinutes() : minutes;
+        RegularCleaningPlan plan = customer.cleaningPlanOn(date);
+        return plan != null && plan.hasVisitOn(date) ? minutes + plan.getDurationMinutes() : minutes;
     }
 
     @ExceptionHandler(ResponseStatusException.class)

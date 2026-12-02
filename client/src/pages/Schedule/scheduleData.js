@@ -18,11 +18,41 @@ function hasRegularVisit(regularCleaning, date) {
     return elapsed % (regularCleaning.repeatEveryWeeks * millisecondsPerWeek) === 0;
 }
 
+function regularCleaningPlans(customer) {
+    return customer.regularCleaningPlans ?? (customer.regularCleaning ? [customer.regularCleaning] : []);
+}
+
+export function regularCleaningOn(customer, date) {
+    return regularCleaningPlans(customer).findLast(({ effectiveFrom }) => !effectiveFrom || effectiveFrom <= date) ?? null;
+}
+
+export function nextDateForPlan(plan, date) {
+    if (!plan) return date;
+    const start = Date.parse(`${plan.startsOn}T00:00:00Z`);
+    const target = Date.parse(`${date}T00:00:00Z`);
+    const interval = plan.repeatEveryWeeks * millisecondsPerWeek;
+    const cycles = Math.max(0, Math.ceil((target - start) / interval));
+    return new Date(start + cycles * interval).toISOString().slice(0, 10);
+}
+
+export function nextRegularVisit(customer, date) {
+    const plans = regularCleaningPlans(customer);
+    for (const [index, plan] of plans.entries()) {
+        if (plan.paused) continue;
+        const from = plan.effectiveFrom > date ? plan.effectiveFrom : date;
+        const next = nextDateForPlan(plan, from);
+        const cutoff = plans[index + 1]?.effectiveFrom;
+        if (!cutoff || next < cutoff) return next;
+    }
+    return null;
+}
+
 export function visitsOnDate(customers, date) {
     return customers.flatMap((customer) => {
-        const regular = hasRegularVisit(customer.regularCleaning, date);
+        const regularPlan = regularCleaningOn(customer, date);
+        const regular = hasRegularVisit(regularPlan, date);
         const extras = (customer.extraVisits ?? []).filter((visit) => visit.visitDate === date);
-        return regular || extras.length ? [{ customer, regular, extras }] : [];
+        return regular || extras.length ? [{ customer, regular, regularPlan, extras }] : [];
     });
 }
 
@@ -51,8 +81,8 @@ export function assignedMinutesByCleaner(customers, dates, assignments) {
     return totals;
 }
 
-function visitMinutes({ customer, regular, extras }) {
-    const regularMinutes = regular ? customer.regularCleaning.durationMinutes : 0;
+function visitMinutes({ regularPlan, regular, extras }) {
+    const regularMinutes = regular ? regularPlan.durationMinutes : 0;
     return regularMinutes + extras.reduce((total, visit) => total + visit.durationMinutes, 0);
 }
 

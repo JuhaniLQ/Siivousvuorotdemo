@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { nextDateForPlan } from "../Schedule/scheduleData.js";
 
 async function changeBooking(path, method, data) {
     const response = await fetch(`/api/v1.0/customers/${path}`, {
@@ -18,6 +19,8 @@ export function RegularBookingForm({ customer, today, onUpdate }) {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
     const regular = customer.regularCleaning;
+    const [effectiveFrom, setEffectiveFrom] = useState(() => regular?.effectiveFrom > today ? regular.effectiveFrom : today);
+    const [startsOn, setStartsOn] = useState(() => nextDateForPlan(regular, effectiveFrom));
 
     async function save(event) {
         event.preventDefault();
@@ -27,13 +30,18 @@ export function RegularBookingForm({ customer, today, onUpdate }) {
         setError("");
         try {
             const updated = await changeBooking(`${customer.customerId}/regular-cleaning`, "PUT", {
+                effectiveFrom: fields.get("effectiveFrom"),
                 startsOn: fields.get("startsOn"),
                 repeatEveryWeeks: Number(fields.get("repeatEveryWeeks")),
                 durationMinutes: Number(fields.get("durationMinutes")),
                 paused: fields.has("paused"),
             });
-            onUpdate(customer.customerId, (current) => ({ ...current, regularCleaning: updated.regularCleaning }));
-            setMessage(updated.regularCleaning.paused ? "Regular cleaning paused." : "Regular cleaning saved.");
+            onUpdate(customer.customerId, (current) => ({
+                ...current,
+                regularCleaning: updated.regularCleaning,
+                regularCleaningPlans: updated.regularCleaningPlans,
+            }));
+            setMessage(`Regular cleaning change saved for ${effectiveFrom}.`);
         } catch (failure) {
             setError(failure.message);
         } finally {
@@ -47,12 +55,22 @@ export function RegularBookingForm({ customer, today, onUpdate }) {
             <form onSubmit={save}>
                 <fieldset disabled={saving}>
                     <div className="row g-2">
-                        <div className="col-sm-4">
-                            <label htmlFor="regular-start" className="form-label">First visit date</label>
-                            <input id="regular-start" name="startsOn" type="date" className="form-control"
-                                defaultValue={regular?.startsOn ?? today} required />
+                        <div className="col-sm-6">
+                            <label htmlFor="regular-effective" className="form-label">Apply change from</label>
+                            <input id="regular-effective" name="effectiveFrom" type="date" className="form-control"
+                                min={today} value={effectiveFrom} required onChange={(event) => {
+                                    const next = event.target.value;
+                                    setEffectiveFrom(next);
+                                    if (next && startsOn < next) setStartsOn(nextDateForPlan(regular, next));
+                                }} />
                         </div>
-                        <div className="col-sm-4">
+                        <div className="col-sm-6">
+                            <label htmlFor="regular-start" className="form-label">First visit under new schedule</label>
+                            <input id="regular-start" name="startsOn" type="date" className="form-control"
+                                min={effectiveFrom || today} value={startsOn}
+                                onChange={(event) => setStartsOn(event.target.value)} required />
+                        </div>
+                        <div className="col-sm-6">
                             <label htmlFor="regular-interval" className="form-label">Repeat</label>
                             <select id="regular-interval" name="repeatEveryWeeks" className="form-select"
                                 defaultValue={regular?.repeatEveryWeeks ?? 1}>
@@ -61,12 +79,13 @@ export function RegularBookingForm({ customer, today, onUpdate }) {
                                 <option value="4">Every 4 weeks</option>
                             </select>
                         </div>
-                        <div className="col-sm-4">
+                        <div className="col-sm-6">
                             <label htmlFor="regular-duration" className="form-label">Estimated minutes</label>
                             <input id="regular-duration" name="durationMinutes" type="number" className="form-control"
                                 defaultValue={regular?.durationMinutes ?? 120} min="1" step="1" required />
                         </div>
                     </div>
+                    <p className="form-text mb-0">Visits before the change date keep their original schedule.</p>
                     <div className="form-check my-3">
                         <input id="regular-paused" name="paused" type="checkbox" className="form-check-input"
                             defaultChecked={regular?.paused ?? false} />
@@ -147,12 +166,12 @@ export function ExtraBookings({ customer, today, onUpdate, formatDate }) {
                     {visits.map((visit) => (
                         <li key={visit.visitId} className="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <span>{formatDate(visit.visitDate)} · {visit.durationMinutes} min</span>
-                            <div className="d-flex gap-2">
+                            {visit.visitDate >= today && <div className="d-flex gap-2">
                                 <button type="button" className="btn btn-sm btn-outline-dark" disabled={busy}
                                     onClick={() => { setEditingId(visit.visitId); setError(""); setMessage(""); }}>Edit</button>
                                 <button type="button" className="btn btn-sm btn-outline-danger" disabled={busy}
                                     onClick={() => cancelExtra(visit)}>Cancel visit</button>
-                            </div>
+                            </div>}
                         </li>
                     ))}
                 </ul>
@@ -164,7 +183,7 @@ export function ExtraBookings({ customer, today, onUpdate, formatDate }) {
                         <div className="col-sm-6">
                             <label htmlFor="extra-date" className="form-label">Visit date</label>
                             <input id="extra-date" name="visitDate" type="date" className="form-control"
-                                defaultValue={editing?.visitDate ?? today} required />
+                                min={today} defaultValue={editing?.visitDate ?? today} required />
                         </div>
                         <div className="col-sm-6">
                             <label htmlFor="extra-duration" className="form-label">Estimated minutes</label>

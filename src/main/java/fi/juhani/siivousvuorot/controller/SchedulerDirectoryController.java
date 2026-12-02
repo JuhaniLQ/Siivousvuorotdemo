@@ -5,6 +5,7 @@ import fi.juhani.siivousvuorot.entity.EmployeeAbsenceEntity;
 import fi.juhani.siivousvuorot.entity.EmployeeEntity;
 import fi.juhani.siivousvuorot.entity.EmployeeEntity.TransportMode;
 import fi.juhani.siivousvuorot.entity.ExtraCleaningVisitEntity;
+import fi.juhani.siivousvuorot.entity.RegularCleaningPlan;
 import fi.juhani.siivousvuorot.repository.CustomerRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeAbsenceRepository;
 import fi.juhani.siivousvuorot.repository.EmployeeRepository;
@@ -31,6 +32,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
 import java.util.Objects;
 
 @RestController
@@ -115,12 +118,13 @@ public class SchedulerDirectoryController {
                 resolveRegularEmployee(request.regularEmployeeId()),
                 Objects.requireNonNullElse(request.cleaningInstructions(), ""));
         if (request.regularCleaning() != null) {
-            setRegularCleaning(customer, request.regularCleaning());
+            customer.setInitialCleaningPlan(validateRegularCleaning(request.regularCleaning(), 120));
         }
         return toCustomerResponse(customers.save(customer));
     }
 
     @GetMapping("/customers")
+    @Transactional(readOnly = true)
     public List<CustomerResponse> listCustomers() {
         return customers.findAll(Sort.by("customerId")).stream()
                 .map(SchedulerDirectoryController::toCustomerResponse)
@@ -141,9 +145,15 @@ public class SchedulerDirectoryController {
     public CustomerResponse updateRegularCleaning(@PathVariable("customerId") Integer customerId,
                                                    @RequestBody RegularCleaning request) {
         CustomerEntity customer = lockCustomer(customerId);
-        setRegularCleaning(customer, request);
-        LocalDate today = LocalDate.now(ZoneId.of("Europe/Helsinki"));
-        assignments.deleteAll(assignments.findAllByCustomerCustomerIdAndVisitDateGreaterThanEqual(customerId, today)
+        LocalDate effectiveFrom = request.effectiveFrom() == null ? request.startsOn() : request.effectiveFrom();
+        requireCurrentOrFuture(effectiveFrom);
+        RegularCleaningPlan current = customer.cleaningPlanOn(effectiveFrom);
+        RegularCleaningPlan plan = validateRegularCleaning(request, current == null ? 120 : current.getDurationMinutes());
+        if (plan.getStartsOn().isBefore(effectiveFrom)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "First visit must be on or after the effective date.");
+        }
+        customer.getCleaningPlans().put(effectiveFrom, plan);
+        assignments.deleteAll(assignments.findAllByCustomerCustomerIdAndVisitDateGreaterThanEqual(customerId, effectiveFrom)
                 .stream().filter(assignment -> !hasVisitOn(customer, assignment.getVisitDate())).toList());
         return toCustomerResponse(customer);
     }
@@ -168,6 +178,7 @@ public class SchedulerDirectoryController {
         CustomerEntity customer = lockCustomer(customerId);
         ExtraCleaningVisitEntity visit = findExtraVisit(customerId, visitId);
         LocalDate originalDate = visit.getVisitDate();
+        requireCurrentOrFuture(originalDate);
         visit.reschedule(request.visitDate(), request.durationMinutes());
         if (!originalDate.equals(visit.getVisitDate())) removeAssignmentIfUnneeded(customer, originalDate);
         return toExtraVisitResponse(visit);
@@ -179,6 +190,7 @@ public class SchedulerDirectoryController {
     public void cancelExtraVisit(@PathVariable("customerId") Integer customerId, @PathVariable("visitId") Integer visitId) {
         CustomerEntity customer = lockCustomer(customerId);
         ExtraCleaningVisitEntity visit = findExtraVisit(customerId, visitId);
+        requireCurrentOrFuture(visit.getVisitDate());
         extraVisits.delete(visit);
         removeAssignmentIfUnneeded(customer, visit.getVisitDate());
     }
@@ -198,18 +210,26 @@ public class SchedulerDirectoryController {
 
     private static CustomerResponse toCustomerResponse(CustomerEntity customer) {
         EmployeeEntity regularEmployee = customer.getRegularEmployee();
-        RegularCleaning regularCleaning = customer.getRegularCleaningStartsOn() == null ? null
-                : new RegularCleaning(customer.getRegularCleaningStartsOn(), customer.getRepeatEveryWeeks(),
-                        Boolean.TRUE.equals(customer.getRegularCleaningPaused()), customer.regularCleaningDurationMinutes());
+        List<RegularCleaning> plans = new ArrayList<>();
+        RegularCleaningPlan initial = customer.initialCleaningPlan();
+        if (initial != null) plans.add(toRegularCleaning(initial, null));
+        customer.getCleaningPlans().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> plans.add(toRegularCleaning(entry.getValue(), entry.getKey())));
+        RegularCleaning regularCleaning = plans.isEmpty() ? null : plans.getLast();
         return new CustomerResponse(customer.getCustomerId(), customer.getName(), customer.getPhone(),
                 customer.getStreetAddress(), customer.getPostalCode(), customer.getCity(),
                 regularEmployee == null ? null : regularEmployee.getEmployeeId(), customer.getCleaningInstructions(),
-                regularCleaning, customer.getExtraVisits().stream()
+                regularCleaning, plans, customer.getExtraVisits().stream()
                         .map(SchedulerDirectoryController::toExtraVisitResponse).toList());
     }
 
     private static ExtraVisitResponse toExtraVisitResponse(ExtraCleaningVisitEntity visit) {
         return new ExtraVisitResponse(visit.getVisitId(), visit.getVisitDate(), visit.getDurationMinutes());
+    }
+
+    private static RegularCleaning toRegularCleaning(RegularCleaningPlan plan, LocalDate effectiveFrom) {
+        return new RegularCleaning(plan.getStartsOn(), plan.getRepeatEveryWeeks(), plan.isPaused(),
+                plan.getDurationMinutes(), effectiveFrom);
     }
 
     private CustomerEntity findCustomer(Integer customerId) {
@@ -243,6 +263,13 @@ public class SchedulerDirectoryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Provide visitDate and a positive durationMinutes");
         }
+        requireCurrentOrFuture(request.visitDate());
+    }
+
+    private static void requireCurrentOrFuture(LocalDate date) {
+        if (date == null || date.isBefore(LocalDate.now(ZoneId.of("Europe/Helsinki")))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose today or a future date.");
+        }
     }
 
     private EmployeeEntity resolveRegularEmployee(Integer employeeId) {
@@ -251,7 +278,7 @@ public class SchedulerDirectoryController {
                         "regularEmployeeId must refer to an existing employee"));
     }
 
-    private static void setRegularCleaning(CustomerEntity customer, RegularCleaning request) {
+    private static RegularCleaningPlan validateRegularCleaning(RegularCleaning request, int defaultDuration) {
         Integer interval = request.repeatEveryWeeks();
         if (request.startsOn() == null || interval == null || (interval != 1 && interval != 2 && interval != 4)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -261,8 +288,8 @@ public class SchedulerDirectoryController {
         if (duration != null && duration <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "durationMinutes must be positive");
         }
-        customer.setRegularCleaning(request.startsOn(), interval, Boolean.TRUE.equals(request.paused()),
-                duration == null ? customer.getRegularCleaningDurationMinutes() : duration);
+        return new RegularCleaningPlan(request.startsOn(), interval, Boolean.TRUE.equals(request.paused()),
+                duration == null ? defaultDuration : duration);
     }
 
     private EmployeeEntity findEmployee(Integer employeeId) {
@@ -314,10 +341,11 @@ public class SchedulerDirectoryController {
 
     public record CustomerResponse(Integer customerId, String name, String phone, String streetAddress,
                                    String postalCode, String city, Integer regularEmployeeId,
-                                   String cleaningInstructions, RegularCleaning regularCleaning,
+                                   String cleaningInstructions, RegularCleaning regularCleaning, List<RegularCleaning> regularCleaningPlans,
                                    List<ExtraVisitResponse> extraVisits) {}
 
-    public record RegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, Boolean paused, Integer durationMinutes) {}
+    public record RegularCleaning(LocalDate startsOn, Integer repeatEveryWeeks, Boolean paused, Integer durationMinutes,
+                                  LocalDate effectiveFrom) {}
 
     public record RegularCleanerRequest(Integer regularEmployeeId) {}
 
