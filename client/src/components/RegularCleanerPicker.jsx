@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import CleanerSelectionForm from "./CleanerSelectionForm.jsx";
 
-function RegularCleanerPicker({ customer, onCustomerUpdated }) {
+function RegularCleanerPicker({ customer, onCustomerUpdated, scrollTarget }) {
     const [employees, setEmployees] = useState(null);
     const [loadFailed, setLoadFailed] = useState(false);
     const [editing, setEditing] = useState(false);
@@ -49,7 +49,7 @@ function RegularCleanerPicker({ customer, onCustomerUpdated }) {
                 )}
             </div>
             {editing && <CleanerSelectionForm customer={customer} employees={employees} loadFailed={loadFailed}
-                assignedId={assignedId} emptyLabel="No regular cleaner" onSave={saveCleaner}
+                assignedId={assignedId} emptyLabel="No regular cleaner" onSave={saveCleaner} scrollTarget={scrollTarget}
                 onCancel={() => setEditing(false)} />}
         </section>
     );

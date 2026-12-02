@@ -1,7 +1,8 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { matchesCityFilter } from "../cityFilters.js";
 import CityFilters from "./CityFilters.jsx";
 import RegularCleanerPicker from "./RegularCleanerPicker.jsx";
+import { scrollIntoViewIfNeeded } from "./scrollIntoViewIfNeeded.js";
 
 const customerOrder = new Intl.Collator("fi", { sensitivity: "base", numeric: true });
 
@@ -43,6 +44,8 @@ function CustomerList({ customers, onCustomerUpdated }) {
     const [search, setSearch] = useState("");
     const [selectedCities, setSelectedCities] = useState([]);
     const [expandedId, setExpandedId] = useState(null);
+    const householdHeading = useRef(null);
+    const householdDetails = useRef(null);
     const [sort, setSort] = useState({ field: "name", ascending: true });
     const today = helsinkiDate.format(new Date());
     const searchTerms = search.toLocaleLowerCase().trim().split(/\s+/);
@@ -50,6 +53,11 @@ function CustomerList({ customers, onCustomerUpdated }) {
         const text = [`#${customerId}`, name, streetAddress, postalCode, city].join(" ").toLocaleLowerCase();
         return matchesCityFilter(city, selectedCities) && searchTerms.every((term) => text.includes(term));
     }).sort((a, b) => compareCustomers(a, b, sort));
+
+    useEffect(() => {
+        if (expandedId === null) return;
+        scrollIntoViewIfNeeded(householdHeading.current, householdDetails.current);
+    }, [expandedId]);
 
     function sortHeading(field, label, sortLabel) {
         const active = sort.field === field;
@@ -117,6 +125,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                         <tr>
                                             <th scope="row">
                                                 <button
+                                                    ref={expanded ? householdHeading : null}
                                                     type="button"
                                                     className="btn btn-link text-body p-0 text-start text-decoration-none fw-semibold"
                                                     aria-expanded={expanded}
@@ -139,7 +148,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                             </td>
                                             <td>{upcomingVisits.length ? formatDate(upcomingVisits[0].visitDate, today) : "—"}</td>
                                         </tr>
-                                        <tr id={detailsId} hidden={!expanded}>
+                                        <tr ref={expanded ? householdDetails : null} id={detailsId} hidden={!expanded}>
                                             <td colSpan={4} className="bg-body-tertiary px-3 py-3">
                                                 <dl className="mb-0">
                                                     {details.map(([label, value]) => (
@@ -164,6 +173,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                                 {expanded && <RegularCleanerPicker
                                                     customer={customer}
                                                     onCustomerUpdated={onCustomerUpdated}
+                                                    scrollTarget={householdHeading}
                                                 />}
                                             </td>
                                         </tr>

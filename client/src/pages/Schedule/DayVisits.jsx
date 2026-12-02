@@ -130,6 +130,7 @@ function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, ass
                                                         loadFailed={employeeLoadFailed}
                                                         assignedId={assignedId}
                                                         suggestedId={regularEmployeeId}
+                                                        assignedMinutes={(employeeId) => workloads.get(employeeId)?.minutes ?? 0}
                                                         emptyLabel="No cleaner assigned"
                                                         renderDetails={({ employeeId }) => (
                                                             <ProjectedCleanerWorkload visit={visit} workload={workloads.get(employeeId)}

@@ -1,21 +1,33 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { scrollIntoViewIfNeeded } from "./scrollIntoViewIfNeeded.js";
 
 const cleanerOrder = new Intl.Collator("fi");
 const normalize = (value) => value?.trim().toLocaleLowerCase() ?? "";
 
-function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, suggestedId, emptyLabel, onSave, onCancel, renderDetails }) {
+function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, suggestedId, emptyLabel, onSave, onCancel, renderDetails, assignedMinutes, scrollTarget }) {
     const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState(assignedId ?? suggestedId ?? null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const formRef = useRef(null);
+    const employeesLoaded = employees !== null;
+
+    useEffect(() => {
+        const target = scrollTarget?.current ?? formRef.current;
+        scrollIntoViewIfNeeded(target, formRef.current);
+    }, [employeesLoaded, scrollTarget]);
+
     const searchTerms = normalize(search).split(/\s+/);
     const matches = (employees ?? []).filter(({ name, city, employeeId }) => {
         const text = normalize(`${name} ${city ?? ""} #${employeeId}`);
         return searchTerms.every((term) => text.includes(term));
-    }).sort((a, b) => cleanerOrder.compare(a.name, b.name) || a.employeeId - b.employeeId);
+    }).sort((a, b) => (assignedMinutes ? assignedMinutes(a.employeeId) - assignedMinutes(b.employeeId) : 0)
+        || cleanerOrder.compare(a.name, b.name) || a.employeeId - b.employeeId);
+    const regularCleaner = matches.find(({ employeeId }) => employeeId === suggestedId);
+    const alternatives = matches.filter(({ employeeId }) => employeeId !== suggestedId);
     const customerCity = normalize(customer.city);
-    const sameCity = matches.filter((employee) => normalize(employee.city) === customerCity);
-    const otherCities = matches.filter((employee) => normalize(employee.city) !== customerCity);
+    const sameCity = alternatives.filter((employee) => normalize(employee.city) === customerCity);
+    const otherCities = alternatives.filter((employee) => normalize(employee.city) !== customerCity);
     const searchId = `cleaner-search-${customer.customerId}`;
     const radioGroup = `cleaner-${customer.customerId}`;
 
@@ -49,7 +61,7 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
     }
 
     return (
-        <form className="mt-2" onSubmit={save}>
+        <form ref={formRef} className="mt-2" onSubmit={save}>
             {loadFailed && <p className="text-danger" role="alert">Couldn’t load cleaners.</p>}
             {!employees && !loadFailed && <p role="status">Loading cleaners…</p>}
             {employees && (
@@ -74,9 +86,11 @@ function CleanerSelectionForm({ customer, employees, loadFailed, assignedId, sug
                             onChange={() => setSelectedId(null)} />
                         {emptyLabel}
                     </label>
-                    <div className="overflow-auto px-2 mt-2" style={{ maxHeight: "14rem", overscrollBehavior: "contain" }}>
+                    <div className="overflow-auto px-2 mt-2"
+                        style={{ maxHeight: "21rem", overscrollBehavior: "contain" }}>
+                        {regularCleaner && employeeOption(regularCleaner)}
                         {sameCity.length > 0 && (
-                            <div>
+                            <div className={regularCleaner ? "mt-2" : undefined}>
                                 <strong>Same city</strong>
                                 {sameCity.map(employeeOption)}
                             </div>
