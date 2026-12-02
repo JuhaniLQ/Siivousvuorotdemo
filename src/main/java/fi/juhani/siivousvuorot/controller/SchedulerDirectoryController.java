@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
@@ -53,13 +54,18 @@ public class SchedulerDirectoryController {
                 required("phone", request.phone()),
                 request.transportMode());
         setEmployeeAddress(employee, request.streetAddress(), request.postalCode(), request.city());
-        return toEmployeeResponse(employees.save(employee));
+        return toEmployeeResponse(employees.save(employee), List.of());
     }
 
     @GetMapping("/employees")
+    @Transactional(readOnly = true)
     public List<EmployeeResponse> listEmployees() {
+        Map<Integer, List<AbsenceResponse>> upcoming = employeeAbsences
+                .findAllByEndDateGreaterThanEqualOrderByStartDateAscAbsenceIdAsc(today()).stream()
+                .map(SchedulerDirectoryController::toAbsenceResponse)
+                .collect(Collectors.groupingBy(AbsenceResponse::employeeId));
         return employees.findAll(Sort.by("employeeId")).stream()
-                .map(SchedulerDirectoryController::toEmployeeResponse)
+                .map(employee -> toEmployeeResponse(employee, upcoming.getOrDefault(employee.getEmployeeId(), List.of())))
                 .toList();
     }
 
@@ -74,15 +80,20 @@ public class SchedulerDirectoryController {
     }
 
     @PutMapping(path = "/employees/{employeeId}/address", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
     public EmployeeResponse updateEmployeeAddress(@PathVariable("employeeId") Integer employeeId,
                                                   @RequestBody EmployeeAddressRequest request) {
         EmployeeEntity employee = findEmployee(employeeId);
         setEmployeeAddress(employee, request.streetAddress(), request.postalCode(), request.city());
-        return toEmployeeResponse(employees.save(employee));
+        List<AbsenceResponse> upcoming = employeeAbsences
+                .findAllByEmployeeEmployeeIdAndEndDateGreaterThanEqualOrderByStartDateAscAbsenceIdAsc(employeeId, today())
+                .stream().map(SchedulerDirectoryController::toAbsenceResponse).toList();
+        return toEmployeeResponse(employee, upcoming);
     }
 
     @PostMapping(path = "/employees/{employeeId}/absences", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public AbsenceResponse createAbsence(@PathVariable("employeeId") Integer employeeId,
                                          @RequestBody AbsenceRequest request) {
         LocalDate startDate = request.startDate();
@@ -91,9 +102,15 @@ public class SchedulerDirectoryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Provide startDate and endDate on or after startDate");
         }
+        EmployeeEntity employee = employees.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
         EmployeeAbsenceEntity absence = employeeAbsences.save(new EmployeeAbsenceEntity(
-                findEmployee(employeeId), startDate, endDate, optionalText("reason", request.reason())));
-        return new AbsenceResponse(absence.getAbsenceId(), employeeId, startDate, endDate, absence.getReason());
+                employee, startDate, endDate, optionalText("reason", request.reason())));
+        LocalDate today = today();
+        if (!endDate.isBefore(today)) {
+            assignments.clearEmployeeAssignments(employee, startDate.isBefore(today) ? today : startDate, endDate);
+        }
+        return toAbsenceResponse(absence);
     }
 
     @GetMapping("/employees/{employeeId}/availability")
@@ -202,10 +219,15 @@ public class SchedulerDirectoryController {
         customers.delete(findCustomer(customerId));
     }
 
-    private static EmployeeResponse toEmployeeResponse(EmployeeEntity employee) {
+    private static EmployeeResponse toEmployeeResponse(EmployeeEntity employee, List<AbsenceResponse> absences) {
         return new EmployeeResponse(employee.getEmployeeId(), employee.getName(),
                 employee.getPhone(), employee.getTransportMode(),
-                employee.getStreetAddress(), employee.getPostalCode(), employee.getCity());
+                employee.getStreetAddress(), employee.getPostalCode(), employee.getCity(), absences);
+    }
+
+    private static AbsenceResponse toAbsenceResponse(EmployeeAbsenceEntity absence) {
+        return new AbsenceResponse(absence.getAbsenceId(), absence.getEmployee().getEmployeeId(),
+                absence.getStartDate(), absence.getEndDate(), absence.getReason());
     }
 
     private static CustomerResponse toCustomerResponse(CustomerEntity customer) {
@@ -267,9 +289,13 @@ public class SchedulerDirectoryController {
     }
 
     private static void requireCurrentOrFuture(LocalDate date) {
-        if (date == null || date.isBefore(LocalDate.now(ZoneId.of("Europe/Helsinki")))) {
+        if (date == null || date.isBefore(today())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose today or a future date.");
         }
+    }
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneId.of("Europe/Helsinki"));
     }
 
     private EmployeeEntity resolveRegularEmployee(Integer employeeId) {
@@ -325,7 +351,8 @@ public class SchedulerDirectoryController {
                                   String streetAddress, String postalCode, String city) {}
 
     public record EmployeeResponse(Integer employeeId, String name, String phone,
-                                   TransportMode transportMode, String streetAddress, String postalCode, String city) {}
+                                   TransportMode transportMode, String streetAddress, String postalCode, String city,
+                                   List<AbsenceResponse> absences) {}
 
     public record EmployeeAddressRequest(String streetAddress, String postalCode, String city) {}
 

@@ -10,7 +10,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-05",
       "repeatEveryWeeks": 2,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -84,7 +84,7 @@
     "regularEmployeeId": 106,
     "regularCleaning": {
       "startsOn": "2026-12-07",
-      "repeatEveryWeeks": 4,
+      "repeatEveryWeeks": 2,
       "durationMinutes": 240,
       "paused": false
     }
@@ -100,7 +100,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-16",
       "repeatEveryWeeks": 2,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -189,7 +189,7 @@
     "regularEmployeeId": 113,
     "regularCleaning": {
       "startsOn": "2026-11-19",
-      "repeatEveryWeeks": 4,
+      "repeatEveryWeeks": 2,
       "durationMinutes": 240,
       "paused": false
     }
@@ -205,7 +205,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-02",
       "repeatEveryWeeks": 1,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -264,7 +264,7 @@
     "regularEmployeeId": 110,
     "regularCleaning": {
       "startsOn": "2026-10-15",
-      "repeatEveryWeeks": 4,
+      "repeatEveryWeeks": 2,
       "durationMinutes": 180,
       "paused": false
     }
@@ -280,7 +280,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-26",
       "repeatEveryWeeks": 1,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -354,7 +354,7 @@
     "regularEmployeeId": 110,
     "regularCleaning": {
       "startsOn": "2027-01-12",
-      "repeatEveryWeeks": 4,
+      "repeatEveryWeeks": 2,
       "durationMinutes": 180,
       "paused": false
     }
@@ -370,7 +370,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-12",
       "repeatEveryWeeks": 2,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -430,7 +430,7 @@
     "regularCleaning": {
       "startsOn": "2027-01-13",
       "repeatEveryWeeks": 4,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -474,7 +474,7 @@
     "regularEmployeeId": 111,
     "regularCleaning": {
       "startsOn": "2026-11-24",
-      "repeatEveryWeeks": 4,
+      "repeatEveryWeeks": 2,
       "durationMinutes": 180,
       "paused": false
     }
@@ -534,8 +534,8 @@
     "regularEmployeeId": 113,
     "regularCleaning": {
       "startsOn": "2026-11-09",
-      "repeatEveryWeeks": 4,
-      "durationMinutes": 120,
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -564,7 +564,7 @@
     "regularEmployeeId": 112,
     "regularCleaning": {
       "startsOn": "2026-12-11",
-      "repeatEveryWeeks": 4,
+      "repeatEveryWeeks": 2,
       "durationMinutes": 180,
       "paused": false
     }
@@ -625,7 +625,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-25",
       "repeatEveryWeeks": 1,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -730,7 +730,7 @@
     "regularCleaning": {
       "startsOn": "2027-01-07",
       "repeatEveryWeeks": 2,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -745,7 +745,7 @@
     "regularCleaning": {
       "startsOn": "2026-10-27",
       "repeatEveryWeeks": 1,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -816,7 +816,7 @@
     "postalCode": "01300",
     "city": "Vantaa",
     "cleaningInstructions": "",
-    "regularEmployeeId": 102,
+    "regularEmployeeId": 103,
     "regularCleaning": {
       "startsOn": "2026-10-26",
       "repeatEveryWeeks": 1,
@@ -865,7 +865,7 @@
     "regularCleaning": {
       "startsOn": "2026-12-10",
       "repeatEveryWeeks": 2,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -910,7 +910,7 @@
     "regularCleaning": {
       "startsOn": "2026-11-13",
       "repeatEveryWeeks": 1,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -979,13 +979,13 @@
     "phone": "+358 00 000 0081",
     "streetAddress": "Esimerkkitie 81 B 8",
     "postalCode": "00200",
-    "city": "Helsinki",
+    "city": "Vantaa",
     "cleaningInstructions": "",
-    "regularEmployeeId": 113,
+    "regularEmployeeId": 102,
     "regularCleaning": {
       "startsOn": "2026-11-17",
       "repeatEveryWeeks": 2,
-      "durationMinutes": 120,
+      "durationMinutes": 180,
       "paused": false
     }
   },
@@ -1011,7 +1011,7 @@
     "postalCode": "00700",
     "city": "Helsinki",
     "cleaningInstructions": "",
-    "regularEmployeeId": 113,
+    "regularEmployeeId": 112,
     "regularCleaning": {
       "startsOn": "2026-12-17",
       "repeatEveryWeeks": 2,
@@ -1029,6 +1029,186 @@
     "regularEmployeeId": 112,
     "regularCleaning": {
       "startsOn": "2027-01-15",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kangas household",
+    "phone": "+358 00 000 0085",
+    "streetAddress": "Mallikuja 88 A 6",
+    "postalCode": "01300",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 102,
+    "regularCleaning": {
+      "startsOn": "2026-11-19",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Harju household",
+    "phone": "+358 00 000 0086",
+    "streetAddress": "Esimerkkitie 92 B 11",
+    "postalCode": "01600",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 103,
+    "regularCleaning": {
+      "startsOn": "2026-11-19",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kumpulainen household",
+    "phone": "+358 00 000 0087",
+    "streetAddress": "Testikuja 84 C 9",
+    "postalCode": "01400",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 106,
+    "regularCleaning": {
+      "startsOn": "2026-11-20",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Myllymäki household",
+    "phone": "+358 00 000 0088",
+    "streetAddress": "Mallipolku 91",
+    "postalCode": "01700",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 102,
+    "regularCleaning": {
+      "startsOn": "2026-11-20",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hakalahti household",
+    "phone": "+358 00 000 0089",
+    "streetAddress": "Mallikuja 94 A 12",
+    "postalCode": "00100",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 112,
+    "regularCleaning": {
+      "startsOn": "2026-11-24",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Rautanen household",
+    "phone": "+358 00 000 0090",
+    "streetAddress": "Esimerkkitie 96 B 7",
+    "postalCode": "00200",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 113,
+    "regularCleaning": {
+      "startsOn": "2026-11-24",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Salmela household",
+    "phone": "+358 00 000 0091",
+    "streetAddress": "Testikuja 89 C 18",
+    "postalCode": "00500",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 114,
+    "regularCleaning": {
+      "startsOn": "2026-11-26",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kuusisto household",
+    "phone": "+358 00 000 0092",
+    "streetAddress": "Mallipolku 98 A 4",
+    "postalCode": "00700",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 112,
+    "regularCleaning": {
+      "startsOn": "2026-11-26",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Honkanen household",
+    "phone": "+358 00 000 0093",
+    "streetAddress": "Mallikuja 102 B 8",
+    "postalCode": "02100",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 107,
+    "regularCleaning": {
+      "startsOn": "2026-11-11",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Lehtola household",
+    "phone": "+358 00 000 0094",
+    "streetAddress": "Esimerkkitie 104 A 15",
+    "postalCode": "02230",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 110,
+    "regularCleaning": {
+      "startsOn": "2026-11-11",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hirvikoski household",
+    "phone": "+358 00 000 0095",
+    "streetAddress": "Testikuja 97 D 6",
+    "postalCode": "02600",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 111,
+    "regularCleaning": {
+      "startsOn": "2026-11-11",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Korpinen household",
+    "phone": "+358 00 000 0096",
+    "streetAddress": "Mallipolku 106",
+    "postalCode": "02700",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 110,
+    "regularCleaning": {
+      "startsOn": "2026-11-11",
       "repeatEveryWeeks": 1,
       "durationMinutes": 180,
       "paused": false

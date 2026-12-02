@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { useDirectoryRecords } from "../api/useDirectoryRecords.js";
 import CleanerSelectionForm from "./CleanerSelectionForm.jsx";
 
-function RegularCleanerPicker({ customer, onCustomerUpdated, scrollTarget }) {
-    const { records: employees, failed: loadFailed } = useDirectoryRecords("employees");
+function RegularCleanerPicker({ customer, employees, loadFailed, onCustomerUpdated, scrollTarget }) {
     const [editing, setEditing] = useState(false);
 
     const assignedId = customer.regularEmployeeId ?? null;

@@ -12,7 +12,8 @@ const App = () => {
             <Menubar />
             <main className="container py-4">
                 <Routes>
-                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/" element={<Navigate to="/schedule" replace />} />
+                    <Route path="/dashboard" element={<Navigate to="/schedule" replace />} />
                     {schedulerTabs.map(({ path, title, description }) => (
                         <Route
                             key={path}

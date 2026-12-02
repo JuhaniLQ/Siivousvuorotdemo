@@ -8,6 +8,14 @@ const transportModes = {
     WALKING: "Walking",
 };
 
+const absenceDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+function formatAbsence({ startDate, endDate }) {
+    const start = new Date(`${startDate}T00:00:00Z`);
+    const end = new Date(`${endDate}T00:00:00Z`);
+    return absenceDate.formatRange(start, end);
+}
+
 function groupEmployeesByCity(records) {
     const groups = new Map();
     for (const record of records) {
@@ -28,6 +36,7 @@ function EmployeeCard({ employee }) {
         ["Address", address],
         ["Transport mode", transportModes[employee.transportMode]],
     ];
+    const absences = employee.absences ?? [];
 
     return (
         <li className="employee-card border rounded p-3">
@@ -42,6 +51,16 @@ function EmployeeCard({ employee }) {
                         <dd className="mb-0 text-break">{value || "—"}</dd>
                     </div>
                 ))}
+                <div className="d-flex flex-wrap column-gap-2">
+                    <dt>Future absences</dt>
+                    <dd className="mb-0">
+                        {absences.length > 0 ? (
+                            <ul className="list-unstyled mb-0">
+                                {absences.map((absence) => <li key={absence.absenceId}>{formatAbsence(absence)}</li>)}
+                            </ul>
+                        ) : "—"}
+                    </dd>
+                </div>
             </dl>
         </li>
     );

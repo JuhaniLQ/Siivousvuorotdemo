@@ -41,7 +41,7 @@ function compareCustomers(a, b, sort) {
     return order === 0 ? idOrder : ascending ? order : -order;
 }
 
-function CustomerList({ customers, onCustomerUpdated }) {
+function CustomerList({ customers, employees, employeeLoadFailed, onCustomerUpdated }) {
     const [search, setSearch] = useState("");
     const [selectedCities, setSelectedCities] = useState([]);
     const [expandedId, setExpandedId] = useState(null);
@@ -49,6 +49,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
     const householdDetails = useRef(null);
     const [sort, setSort] = useState({ field: "name", ascending: true });
     const today = helsinkiDate.format(new Date());
+    const cleanerNames = new Map((employees ?? []).map(({ employeeId, name }) => [employeeId, name]));
     const searchTerms = search.toLocaleLowerCase().trim().split(/\s+/);
     const visibleCustomers = customers.filter(({ customerId, name, streetAddress, postalCode, city }) => {
         const text = [`#${customerId}`, name, streetAddress, postalCode, city].join(" ").toLocaleLowerCase();
@@ -105,6 +106,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                 </th>
                                 <th scope="col">{sortHeading("city", "Area", "area")}</th>
                                 <th scope="col">Regular cleaning</th>
+                                <th scope="col">Regular cleaner</th>
                                 <th scope="col">Next extra visit</th>
                             </tr>
                         </thead>
@@ -112,6 +114,8 @@ function CustomerList({ customers, onCustomerUpdated }) {
                             {visibleCustomers.map((customer) => {
                                 const { customerId, name, phone, streetAddress, postalCode, city } = customer;
                                 const regularCleaning = regularCleaningOn(customer, today) ?? customer.regularCleaning;
+                                const cleanerId = customer.regularEmployeeId;
+                                const cleanerName = cleanerId == null ? "—" : cleanerNames.get(cleanerId) ?? `#${cleanerId}`;
                                 const expanded = expandedId === customerId;
                                 const detailsId = `customer-details-${customerId}`;
                                 const upcomingVisits = (customer.extraVisits ?? [])
@@ -148,10 +152,11 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                                     </div>
                                                 )}
                                             </td>
+                                            <td>{cleanerName}</td>
                                             <td>{upcomingVisits.length ? formatDate(upcomingVisits[0].visitDate, today) : "—"}</td>
                                         </tr>
                                         <tr ref={expanded ? householdDetails : null} id={detailsId} hidden={!expanded}>
-                                            <td colSpan={4} className="bg-body-tertiary px-3 py-3">
+                                            <td colSpan={5} className="bg-body-tertiary px-3 py-3">
                                                 <dl className="mb-0">
                                                     {details.map(([label, value]) => (
                                                         <div className="d-flex flex-wrap column-gap-2" key={label}>
@@ -174,6 +179,8 @@ function CustomerList({ customers, onCustomerUpdated }) {
                                                 </dl>
                                                 {expanded && <RegularCleanerPicker
                                                     customer={customer}
+                                                    employees={employees}
+                                                    loadFailed={employeeLoadFailed}
                                                     onCustomerUpdated={onCustomerUpdated}
                                                     scrollTarget={householdHeading}
                                                 />}

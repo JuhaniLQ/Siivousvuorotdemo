@@ -3,6 +3,7 @@ import CustomerList from "../../components/CustomerList.jsx";
 
 function CustomersPage() {
     const { records, setRecords, failed } = useDirectoryRecords("customers");
+    const { records: employees, failed: employeeLoadFailed } = useDirectoryRecords("employees");
 
     if (failed) {
         return <p className="mt-3 text-danger" role="alert">Couldn’t load customers. Check that the backend is running.</p>;
@@ -19,7 +20,8 @@ function CustomersPage() {
             customer.customerId === updated.customerId ? updated : customer));
     }
 
-    return <CustomerList customers={records} onCustomerUpdated={updateCustomer} />;
+    return <CustomerList customers={records} employees={employees} employeeLoadFailed={employeeLoadFailed}
+        onCustomerUpdated={updateCustomer} />;
 }
 
 export default CustomersPage;

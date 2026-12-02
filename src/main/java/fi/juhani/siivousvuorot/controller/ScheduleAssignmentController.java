@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -36,7 +37,7 @@ public class ScheduleAssignmentController {
     @GetMapping
     @Transactional(readOnly = true)
     public List<AssignmentResponse> listAssignments() {
-        return assignments.findAll().stream()
+        return assignments.findVisibleAssignments(today()).stream()
                 .map(assignment -> new AssignmentResponse(assignment.getVisitDate(),
                         assignment.getCustomer().getCustomerId(), assignment.getEmployee().getEmployeeId(), false))
                 .toList();
@@ -59,7 +60,8 @@ public class ScheduleAssignmentController {
         CustomerEntity customer = customers.findByCustomerId(customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
         VisitAssignmentEntity current = assignments.findByCustomerCustomerIdAndVisitDate(customerId, date).orElse(null);
-        if (onlyIfUnassigned && current != null) {
+        if (onlyIfUnassigned && current != null
+                && (date.isBefore(today()) || absences.countOnDate(current.getEmployee().getEmployeeId(), date) == 0)) {
             return new AssignmentResponse(date, customerId, current.getEmployee().getEmployeeId(), true);
         }
         Integer employeeId = request.employeeId();
@@ -106,6 +108,10 @@ public class ScheduleAssignmentController {
             current.setEmployee(employee);
         }
         return new AssignmentResponse(date, customerId, employeeId, false);
+    }
+
+    private static LocalDate today() {
+        return LocalDate.now(ZoneId.of("Europe/Helsinki"));
     }
 
     private static long visitMinutes(CustomerEntity customer, LocalDate date) {

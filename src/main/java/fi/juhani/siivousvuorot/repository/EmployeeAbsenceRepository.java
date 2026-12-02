@@ -8,8 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public interface EmployeeAbsenceRepository extends JpaRepository<EmployeeAbsenceEntity, Integer> {
+    List<EmployeeAbsenceEntity> findAllByEndDateGreaterThanEqualOrderByStartDateAscAbsenceIdAsc(LocalDate date);
+
+    List<EmployeeAbsenceEntity> findAllByEmployeeEmployeeIdAndEndDateGreaterThanEqualOrderByStartDateAscAbsenceIdAsc(
+            Integer employeeId, LocalDate date);
+
     @Query("""
             select count(absence) from EmployeeAbsenceEntity absence
             where absence.employee.employeeId = :employeeId
