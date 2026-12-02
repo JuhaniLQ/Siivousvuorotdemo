@@ -44,6 +44,7 @@ function DayVisits({ date, visits, allVisits, weeklyMinutes, selectedCities, ass
             {!loadFailed && loading && <p role="status">Loading visits…</p>}
             {showCleaners && !loading && !loadFailed && (
                 <CleanerWorkload employees={employees?.filter(({ city }) => matchesCityFilter(city, selectedCities)) ?? null}
+                    date={date}
                     workloads={workloads} weeklyMinutes={weeklyMinutes}
                     citiesFiltered={citiesFiltered} loadFailed={employeeLoadFailed} />
             )}

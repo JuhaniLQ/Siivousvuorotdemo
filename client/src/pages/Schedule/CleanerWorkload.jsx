@@ -1,25 +1,26 @@
 import { useState } from "react";
-import { dailyCustomerLimit, dailyMinutesLimit, formatMinutes } from "./scheduleUtils.js";
+import { dailyCustomerLimit, dailyMinutesLimit, formatMinutes, isAbsentOn } from "./scheduleUtils.js";
 
 function compareWorkload(a, b, sort) {
     const byId = a.employeeId - b.employeeId;
     const difference = a[sort.field] - b[sort.field];
-    return (sort.ascending ? difference : -difference) || byId;
+    return Number(a.absent) - Number(b.absent) || (sort.ascending ? difference : -difference) || byId;
 }
 
-function CleanerWorkload({ employees, workloads, weeklyMinutes, citiesFiltered, loadFailed }) {
+function CleanerWorkload({ employees, date, workloads, weeklyMinutes, citiesFiltered, loadFailed }) {
     const [sort, setSort] = useState({ field: "day", ascending: true });
 
     if (loadFailed) return <p className="text-danger" role="alert">Couldn’t load cleaners.</p>;
     if (employees === null) return <p role="status">Loading cleaners…</p>;
     if (employees.length === 0) return <p>{citiesFiltered ? "No cleaners match the selected cities." : "No cleaners yet."}</p>;
 
-    const rows = employees.map(({ employeeId, name }) => ({
-        employeeId,
-        name,
-        day: workloads.get(employeeId)?.minutes ?? 0,
-        week: weeklyMinutes.get(employeeId) ?? 0,
-        customers: workloads.get(employeeId)?.customers ?? 0,
+    const rows = employees.map((employee) => ({
+        employeeId: employee.employeeId,
+        name: employee.name,
+        absent: isAbsentOn(employee, date),
+        day: workloads.get(employee.employeeId)?.minutes ?? 0,
+        week: weeklyMinutes.get(employee.employeeId) ?? 0,
+        customers: workloads.get(employee.employeeId)?.customers ?? 0,
     })).sort((a, b) => compareWorkload(a, b, sort));
 
     function sortHeader(field, label) {
@@ -51,9 +52,12 @@ function CleanerWorkload({ employees, workloads, weeklyMinutes, citiesFiltered, 
                     </tr>
                 </thead>
                 <tbody>
-                    {rows.map(({ employeeId, name, day, week, customers }) => (
+                    {rows.map(({ employeeId, name, absent, day, week, customers }) => (
                         <tr key={employeeId}>
-                            <th scope="row"><span className="text-body-secondary me-2">#{employeeId}</span>{name}</th>
+                            <th scope="row">
+                                <span className="text-body-secondary me-2">#{employeeId}</span>{name}
+                                {absent && <span className="ms-2 small text-danger">Absent</span>}
+                            </th>
                             <td>{formatMinutes(day)} / {formatMinutes(dailyMinutesLimit)}</td>
                             <td>{formatMinutes(week)}</td>
                             <td>{customers} / {dailyCustomerLimit}</td>

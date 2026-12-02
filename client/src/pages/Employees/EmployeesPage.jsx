@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useDirectoryRecords } from "../../api/useDirectoryRecords.js";
+import { matchesCityFilter } from "../../cityFilters.js";
+import CityFilters from "../../components/CityFilters.jsx";
 import EmployeeAbsenceForm from "./EmployeeAbsenceForm.jsx";
 import "./EmployeeCards.css";
 
@@ -92,6 +94,8 @@ function EmployeeCard({ employee, today, onAbsenceAdded }) {
 
 function EmployeesPage() {
     const { records, setRecords, failed } = useDirectoryRecords("employees");
+    const [search, setSearch] = useState("");
+    const [selectedCities, setSelectedCities] = useState([]);
     const today = businessDate.format(new Date());
 
     function addToList(absence) {
@@ -115,9 +119,20 @@ function EmployeesPage() {
         return <p className="mt-3 text-body-secondary">No employees yet.</p>;
     }
 
+    const searchTerms = search.toLocaleLowerCase().trim().split(/\s+/);
+    const visibleEmployees = records.filter(({ employeeId, name, streetAddress, postalCode, city }) => {
+        const text = [`#${employeeId}`, name, streetAddress, postalCode, city].join(" ").toLocaleLowerCase();
+        return matchesCityFilter(city, selectedCities) && searchTerms.every((term) => text.includes(term));
+    });
+
     return (
         <div className="mt-3">
-            {groupEmployeesByCity(records).map(({ key, city, employees }) => (
+            <label htmlFor="employee-search" className="form-label">Search employees</label>
+            <input id="employee-search" type="search" className="form-control mb-3"
+                placeholder="Name, ID or address" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <CityFilters selectedCities={selectedCities} onChange={setSelectedCities} />
+            {visibleEmployees.length === 0 && <p className="text-body-secondary" role="status">No employees match.</p>}
+            {groupEmployeesByCity(visibleEmployees).map(({ key, city, employees }) => (
                 <section className="mb-4" key={key}>
                     <h2 className="h5 mb-0">{city || "City not set"}</h2>
                     <hr className="mt-1 mb-3" />
