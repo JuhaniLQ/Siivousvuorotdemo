@@ -14,6 +14,7 @@ const calendarLegend = [
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const helsinkiDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Helsinki" });
 const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const shortMonthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 const weekLabel = new Intl.DateTimeFormat("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
@@ -227,6 +228,7 @@ function ScheduleCalendar() {
                                     const key = day.toISOString().slice(0, 10);
                                     const today = key === todayKey;
                                     const outsideMonth = view === "month" && day.getUTCMonth() !== date.getUTCMonth();
+                                    const monthChange = outsideMonth ? `switch to ${monthLabel.format(day)}` : null;
                                     const visits = visitsOnDate(visibleCustomers ?? [], key);
                                     const { count, minutes } = summarizeVisits(visits);
                                     const visitCount = `${count} ${count === 1 ? "visit" : "visits"}`;
@@ -238,13 +240,18 @@ function ScheduleCalendar() {
                                     return (
                                         <td key={key} className={outsideMonth ? "bg-body-tertiary text-body-secondary" : undefined}>
                                             <button type="button" className={`schedule-day ${visitColor}`}
-                                                aria-label={dayLabel.format(day) + visitLabel}
+                                                aria-label={dayLabel.format(day) + (monthChange ? `, ${monthChange}` : "") + visitLabel}
+                                                title={monthChange ? `Select ${dayLabel.format(day)} and ${monthChange}` : undefined}
                                                 aria-current={today ? "date" : undefined}
                                                 aria-pressed={key === selectedKey}
                                                 onClick={() => selectDate(key)}>
-                                                <time dateTime={key}
-                                                    className={`schedule-day-number ${today ? "bg-dark text-white rounded-circle" : ""}`}>
-                                                    {day.getUTCDate()}
+                                                <time dateTime={key} className="schedule-day-date">
+                                                    <span className={`schedule-day-number ${today ? "bg-dark text-white rounded-circle" : ""}`}>
+                                                        {day.getUTCDate()}
+                                                    </span>
+                                                    {outsideMonth && (
+                                                        <span className="schedule-day-month">{shortMonthLabel.format(day)}</span>
+                                                    )}
                                                 </time>
                                                 {count > 0 && (
                                                     <span className="schedule-day-summary" aria-hidden="true">

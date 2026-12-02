@@ -43,7 +43,7 @@ function CustomerList({ customers, onCustomerUpdated }) {
     const [search, setSearch] = useState("");
     const [selectedCities, setSelectedCities] = useState([]);
     const [expandedId, setExpandedId] = useState(null);
-    const [sort, setSort] = useState({ field: "customerId", ascending: true });
+    const [sort, setSort] = useState({ field: "name", ascending: true });
     const today = helsinkiDate.format(new Date());
     const searchTerms = search.toLocaleLowerCase().trim().split(/\s+/);
     const visibleCustomers = customers.filter(({ customerId, name, streetAddress, postalCode, city }) => {

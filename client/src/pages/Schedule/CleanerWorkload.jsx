@@ -3,13 +3,12 @@ import { dailyCustomerLimit, dailyMinutesLimit, formatMinutes } from "./schedule
 
 function compareWorkload(a, b, sort) {
     const byId = a.employeeId - b.employeeId;
-    if (sort === null) return byId;
     const difference = a[sort.field] - b[sort.field];
     return (sort.ascending ? difference : -difference) || byId;
 }
 
 function CleanerWorkload({ employees, workloads, weeklyMinutes, citiesFiltered, loadFailed }) {
-    const [sort, setSort] = useState(null);
+    const [sort, setSort] = useState({ field: "day", ascending: true });
 
     if (loadFailed) return <p className="text-danger" role="alert">Couldn’t load cleaners.</p>;
     if (employees === null) return <p role="status">Loading cleaners…</p>;
@@ -24,15 +23,15 @@ function CleanerWorkload({ employees, workloads, weeklyMinutes, citiesFiltered, 
     })).sort((a, b) => compareWorkload(a, b, sort));
 
     function sortHeader(field, label) {
-        const active = sort?.field === field;
-        const ascending = sort?.ascending;
+        const active = sort.field === field;
+        const ascending = sort.ascending;
         const icon = active ? (ascending ? "arrow-up" : "arrow-down") : "arrow-down-up";
         return (
             <th scope="col" aria-sort={active ? (ascending ? "ascending" : "descending") : undefined}>
                 <button type="button" className="btn btn-link p-0 text-body text-decoration-none fw-bold text-start"
                     onClick={() => setSort((current) => ({
                         field,
-                        ascending: current?.field !== field || !current.ascending,
+                        ascending: current.field !== field || !current.ascending,
                     }))}>
                     {label} <i className={`bi bi-${icon} ${active ? "" : "text-body-secondary"}`} aria-hidden="true" />
                 </button>

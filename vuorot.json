@@ -6,6 +6,7 @@
     "postalCode": "01300",
     "city": "Vantaa",
     "cleaningInstructions": "",
+    "regularEmployeeId": 102,
     "regularCleaning": {
       "startsOn": "2026-10-05",
       "repeatEveryWeeks": 2,
@@ -20,6 +21,7 @@
     "postalCode": "01350",
     "city": "Vantaa",
     "cleaningInstructions": "",
+    "regularEmployeeId": 103,
     "regularCleaning": {
       "startsOn": "2026-10-13",
       "repeatEveryWeeks": 1,
@@ -34,6 +36,7 @@
     "postalCode": "01600",
     "city": "Vantaa",
     "cleaningInstructions": "Do not clean the office.",
+    "regularEmployeeId": 106,
     "regularCleaning": {
       "startsOn": "2026-10-21",
       "repeatEveryWeeks": 4,
@@ -48,6 +51,7 @@
     "postalCode": "01400",
     "city": "Vantaa",
     "cleaningInstructions": "",
+    "regularEmployeeId": 102,
     "regularCleaning": {
       "startsOn": "2026-11-05",
       "repeatEveryWeeks": 2,
@@ -62,6 +66,7 @@
     "postalCode": "01620",
     "city": "Vantaa",
     "cleaningInstructions": "Use fragrance-free products.",
+    "regularEmployeeId": 103,
     "regularCleaning": {
       "startsOn": "2026-11-13",
       "repeatEveryWeeks": 1,
@@ -76,6 +81,7 @@
     "postalCode": "01510",
     "city": "Vantaa",
     "cleaningInstructions": "",
+    "regularEmployeeId": 106,
     "regularCleaning": {
       "startsOn": "2026-12-07",
       "repeatEveryWeeks": 4,
@@ -90,6 +96,7 @@
     "postalCode": "01200",
     "city": "Vantaa",
     "cleaningInstructions": "There is a cat in the apartment.",
+    "regularEmployeeId": 102,
     "regularCleaning": {
       "startsOn": "2026-12-16",
       "repeatEveryWeeks": 2,
@@ -104,6 +111,7 @@
     "postalCode": "01700",
     "city": "Vantaa",
     "cleaningInstructions": "",
+    "regularEmployeeId": 103,
     "regularCleaning": {
       "startsOn": "2027-01-11",
       "repeatEveryWeeks": 1,
@@ -118,6 +126,7 @@
     "postalCode": "00100",
     "city": "Helsinki",
     "cleaningInstructions": "",
+    "regularEmployeeId": 112,
     "regularCleaning": {
       "startsOn": "2026-10-05",
       "repeatEveryWeeks": 2,
@@ -132,6 +141,7 @@
     "postalCode": "00200",
     "city": "Helsinki",
     "cleaningInstructions": "",
+    "regularEmployeeId": 113,
     "regularCleaning": {
       "startsOn": "2026-10-14",
       "repeatEveryWeeks": 4,
@@ -146,6 +156,7 @@
     "postalCode": "00500",
     "city": "Helsinki",
     "cleaningInstructions": "Do not move items on the desks.",
+    "regularEmployeeId": 114,
     "regularCleaning": {
       "startsOn": "2026-10-23",
       "repeatEveryWeeks": 1,
@@ -160,6 +171,7 @@
     "postalCode": "00300",
     "city": "Helsinki",
     "cleaningInstructions": "",
+    "regularEmployeeId": 112,
     "regularCleaning": {
       "startsOn": "2026-11-03",
       "repeatEveryWeeks": 2,
@@ -174,6 +186,7 @@
     "postalCode": "00700",
     "city": "Helsinki",
     "cleaningInstructions": "Use fragrance-free cleaning products.",
+    "regularEmployeeId": 113,
     "regularCleaning": {
       "startsOn": "2026-11-19",
       "repeatEveryWeeks": 4,
@@ -188,6 +201,7 @@
     "postalCode": "00800",
     "city": "Helsinki",
     "cleaningInstructions": "",
+    "regularEmployeeId": 114,
     "regularCleaning": {
       "startsOn": "2026-12-02",
       "repeatEveryWeeks": 1,
@@ -202,6 +216,7 @@
     "postalCode": "00900",
     "city": "Helsinki",
     "cleaningInstructions": "Do not clean the balcony.",
+    "regularEmployeeId": 112,
     "regularCleaning": {
       "startsOn": "2026-12-15",
       "repeatEveryWeeks": 2,
@@ -216,6 +231,7 @@
     "postalCode": "00600",
     "city": "Helsinki",
     "cleaningInstructions": "",
+    "regularEmployeeId": 113,
     "regularCleaning": {
       "startsOn": "2027-01-07",
       "repeatEveryWeeks": 4,
@@ -230,6 +246,7 @@
     "postalCode": "02100",
     "city": "Espoo",
     "cleaningInstructions": "",
+    "regularEmployeeId": 107,
     "regularCleaning": {
       "startsOn": "2026-10-06",
       "repeatEveryWeeks": 2,
@@ -244,6 +261,7 @@
     "postalCode": "02230",
     "city": "Espoo",
     "cleaningInstructions": "",
+    "regularEmployeeId": 110,
     "regularCleaning": {
       "startsOn": "2026-10-15",
       "repeatEveryWeeks": 4,
@@ -258,6 +276,7 @@
     "postalCode": "02600",
     "city": "Espoo",
     "cleaningInstructions": "Do not enter the guest bedroom.",
+    "regularEmployeeId": 111,
     "regularCleaning": {
       "startsOn": "2026-10-26",
       "repeatEveryWeeks": 1,
@@ -272,6 +291,7 @@
     "postalCode": "02700",
     "city": "Espoo",
     "cleaningInstructions": "",
+    "regularEmployeeId": 107,
     "regularCleaning": {
       "startsOn": "2026-11-04",
       "repeatEveryWeeks": 2,
@@ -286,6 +306,7 @@
     "postalCode": "02320",
     "city": "Espoo",
     "cleaningInstructions": "Use the customer's vacuum cleaner.",
+    "regularEmployeeId": 110,
     "regularCleaning": {
       "startsOn": "2026-11-20",
       "repeatEveryWeeks": 4,
@@ -300,6 +321,7 @@
     "postalCode": "02200",
     "city": "Espoo",
     "cleaningInstructions": "",
+    "regularEmployeeId": 111,
     "regularCleaning": {
       "startsOn": "2026-12-03",
       "repeatEveryWeeks": 1,
@@ -314,6 +336,7 @@
     "postalCode": "02770",
     "city": "Espoo",
     "cleaningInstructions": "There is a dog in the house.",
+    "regularEmployeeId": 107,
     "regularCleaning": {
       "startsOn": "2026-12-14",
       "repeatEveryWeeks": 2,
@@ -328,6 +351,7 @@
     "postalCode": "02940",
     "city": "Espoo",
     "cleaningInstructions": "",
+    "regularEmployeeId": 110,
     "regularCleaning": {
       "startsOn": "2027-01-12",
       "repeatEveryWeeks": 4,
@@ -477,7 +501,7 @@
     "postalCode": "02320",
     "city": "Espoo",
     "cleaningInstructions": "There is a dog in the apartment.",
-    "regularEmployeeId": 110,
+    "regularEmployeeId": 107,
     "regularCleaning": {
       "startsOn": "2027-01-08",
       "repeatEveryWeeks": 1,
@@ -492,7 +516,7 @@
     "postalCode": "00100",
     "city": "Helsinki",
     "cleaningInstructions": "",
-    "regularEmployeeId": 112,
+    "regularEmployeeId": 113,
     "regularCleaning": {
       "startsOn": "2026-10-20",
       "repeatEveryWeeks": 2,
@@ -557,6 +581,231 @@
       "startsOn": "2027-01-14",
       "repeatEveryWeeks": 2,
       "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Leppänen household",
+    "phone": "+358 00 000 0055",
+    "streetAddress": "Mallikuja 45 A 8",
+    "postalCode": "01300",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 102,
+    "regularCleaning": {
+      "startsOn": "2026-10-19",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Väisänen household",
+    "phone": "+358 00 000 0056",
+    "streetAddress": "Esimerkkitie 51 B 12",
+    "postalCode": "01600",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 103,
+    "regularCleaning": {
+      "startsOn": "2026-11-10",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Pitkänen household",
+    "phone": "+358 00 000 0057",
+    "streetAddress": "Testikuja 37 C 6",
+    "postalCode": "01400",
+    "city": "Vantaa",
+    "cleaningInstructions": "Do not clean the garage.",
+    "regularEmployeeId": 106,
+    "regularCleaning": {
+      "startsOn": "2026-11-25",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Karvonen household",
+    "phone": "+358 00 000 0058",
+    "streetAddress": "Mallipolku 42",
+    "postalCode": "01510",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 106,
+    "regularCleaning": {
+      "startsOn": "2026-12-09",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Partanen household",
+    "phone": "+358 00 000 0059",
+    "streetAddress": "Esimerkkikuja 48 A 14",
+    "postalCode": "01700",
+    "city": "Vantaa",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 106,
+    "regularCleaning": {
+      "startsOn": "2027-01-05",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Seppälä household",
+    "phone": "+358 00 000 0060",
+    "streetAddress": "Mallikuja 52 B 9",
+    "postalCode": "02100",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 107,
+    "regularCleaning": {
+      "startsOn": "2026-10-22",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kauppinen household",
+    "phone": "+358 00 000 0061",
+    "streetAddress": "Esimerkkitie 46 A 3",
+    "postalCode": "02230",
+    "city": "Espoo",
+    "cleaningInstructions": "Use the customer's cleaning products.",
+    "regularEmployeeId": 110,
+    "regularCleaning": {
+      "startsOn": "2026-11-12",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Moisio household",
+    "phone": "+358 00 000 0062",
+    "streetAddress": "Testikuja 43 D 16",
+    "postalCode": "02600",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 111,
+    "regularCleaning": {
+      "startsOn": "2026-11-27",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Kujala household",
+    "phone": "+358 00 000 0063",
+    "streetAddress": "Mallipolku 49",
+    "postalCode": "02700",
+    "city": "Espoo",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 111,
+    "regularCleaning": {
+      "startsOn": "2026-12-14",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Nurmi household",
+    "phone": "+358 00 000 0064",
+    "streetAddress": "Esimerkkikuja 53 C 7",
+    "postalCode": "02320",
+    "city": "Espoo",
+    "cleaningInstructions": "There are two cats in the apartment.",
+    "regularEmployeeId": 107,
+    "regularCleaning": {
+      "startsOn": "2027-01-07",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Aho household",
+    "phone": "+358 00 000 0065",
+    "streetAddress": "Mallikuja 56 A 21",
+    "postalCode": "00100",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 113,
+    "regularCleaning": {
+      "startsOn": "2026-10-27",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Mäkelä household",
+    "phone": "+358 00 000 0066",
+    "streetAddress": "Esimerkkitie 58 B 11",
+    "postalCode": "00200",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 113,
+    "regularCleaning": {
+      "startsOn": "2026-11-16",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 180,
+      "paused": false
+    }
+  },
+  {
+    "name": "Hänninen household",
+    "phone": "+358 00 000 0067",
+    "streetAddress": "Testikuja 47 C 19",
+    "postalCode": "00500",
+    "city": "Helsinki",
+    "cleaningInstructions": "Avoid using scented products.",
+    "regularEmployeeId": 114,
+    "regularCleaning": {
+      "startsOn": "2026-11-30",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 240,
+      "paused": false
+    }
+  },
+  {
+    "name": "Rinne household",
+    "phone": "+358 00 000 0068",
+    "streetAddress": "Mallipolku 54 A 6",
+    "postalCode": "00700",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 113,
+    "regularCleaning": {
+      "startsOn": "2026-12-16",
+      "repeatEveryWeeks": 2,
+      "durationMinutes": 120,
+      "paused": false
+    }
+  },
+  {
+    "name": "Uusitalo household",
+    "phone": "+358 00 000 0069",
+    "streetAddress": "Esimerkkikuja 61 B 24",
+    "postalCode": "00900",
+    "city": "Helsinki",
+    "cleaningInstructions": "",
+    "regularEmployeeId": 112,
+    "regularCleaning": {
+      "startsOn": "2027-01-11",
+      "repeatEveryWeeks": 1,
+      "durationMinutes": 180,
       "paused": false
     }
   }
